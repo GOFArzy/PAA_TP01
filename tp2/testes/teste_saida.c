@@ -66,7 +66,7 @@ static void testar_gravacao_sem_solucao(void)
 
     fclose(f);
     remove(arquivo_teste);
-    printf("[teste_saida] Gravacao de 'impossível' sem solucao validada.\n");
+    printf("[teste_saida] Gravacao de 'impossivel' sem solucao validada.\n");
 }
 
 // Testa tratamento de erros de parametros

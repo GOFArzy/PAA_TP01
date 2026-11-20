@@ -127,7 +127,7 @@ Além de gravar `resultado.txt`, exibe a tabela passo a passo e o diagrama ASCII
 ```
 Saída no terminal:
 ```text
-[SEM SOLUCAO] Nao ha rota viavel ate a saida F. Gravado "impossível" em 'resultado.txt'.
+[SEM SOLUCAO] Nao ha rota viavel ate a saida F. Gravado "impossivel" em 'resultado.txt'.
 ```
 
 ---
@@ -147,7 +147,7 @@ O arquivo gravado segue estritamente as regras do trabalho:
 ```
 * **Quando não há solução:** O arquivo contém única e exclusivamente a palavra:
 ```text
-impossível
+impossivel
 ```
 
 ---

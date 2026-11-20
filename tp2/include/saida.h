@@ -11,7 +11,7 @@
 #define SAIDA_ERRO_PARAMETROS    -2   // Parametros invalidos (ex: ponteiro de arquivo nulo)
 
 // Palavra obrigatoria a ser gravada no resultado.txt caso nao haja solucao
-#define SAIDA_TEXTO_SEM_SOLUCAO  "impossível"
+#define SAIDA_TEXTO_SEM_SOLUCAO  "impossivel"
 
 /**
  * Grava o resultado final no arquivo especificado (por padrao 'resultado.txt').
@@ -20,7 +20,7 @@
  *   - Grava cada coordenada do percurso (uma por linha: "linha coluna"),
  *     comecando em I e terminando em F (zero-based).
  * Se existe_caminho for 0:
- *   - Grava exclusivamente a palavra "impossível".
+ *   - Grava exclusivamente a palavra "impossivel".
  *
  * Retorna SAIDA_OK em sucesso, ou codigo de erro negativo.
  */
