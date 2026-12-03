@@ -3,7 +3,7 @@
 > **Disciplina:** Projeto e Análise de Algoritmos — UFV Florestal  
 > **Professor:** Daniel Mendes Barbosa  
 > **Trabalho Prático 1**  
-> **Integrante responsável por este capítulo:** [SEU NOME] — Matrícula: [SEU NÚMERO]
+> **Integrante responsável por este capítulo:** Gabriel Marcus de Oliveira Félix — Matrícula: 5792
 
 ---
 
