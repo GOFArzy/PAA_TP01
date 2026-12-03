@@ -1,0 +1,427 @@
+\documentclass[12pt,a4paper]{article}
+
+% Pacotes essenciais de formatação (mesmo padrão do TP2)
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{201C}{``}
+\DeclareUnicodeCharacter{201D}{''}
+\DeclareUnicodeCharacter{2014}{---}
+\DeclareUnicodeCharacter{2013}{--}
+\usepackage[T1]{fontenc}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\usepackage{times}
+\usepackage[left=3.0cm, top=3.0cm, right=2.0cm, bottom=2.0cm]{geometry}
+\linespread{1.3}\selectfont
+
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+\usepackage{graphicx}
+\graphicspath{{prints/}}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{array}
+\usepackage{hyperref}
+
+\makeatletter
+\DeclareRobustCommand{\_}{%
+  \ifmmode
+    \nfss@text{\textunderscore}%
+  \else
+    \textunderscore\allowbreak
+  \fi
+}
+
+% Rodape com numero da pagina a direita (sem depender de fancyhdr)
+\renewcommand{\ps@plain}{%
+  \renewcommand{\@oddhead}{}%
+  \renewcommand{\@evenhead}{}%
+  \renewcommand{\@oddfoot}{\hfill\thepage}%
+  \renewcommand{\@evenfoot}{\hfill\thepage}%
+}
+\pagestyle{plain}
+
+% Titulos em negrito no tamanho normal com ponto apos a numeracao
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\hspace{0.5em}}
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+  {-1.5ex \@plus -0.5ex \@minus -.2ex}{0.8ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subsection{\@startsection {subsection}{2}{\z@}%
+  {-1.2ex \@plus -0.4ex \@minus -.2ex}{0.6ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection {subsubsection}{3}{\z@}%
+  {-1.0ex \@plus -0.3ex \@minus -.2ex}{0.5ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+
+% Legendas em negrito com separador "--"
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{\textbf{#1 -- #2}}%
+  \ifdim \wd\@tempboxa >\hsize
+    \textbf{#1 -- #2}\par
+  \else
+    \global \@minipagefalse
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+\makeatother
+
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.70}
+
+\raggedbottom
+\sloppy
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.55,0,0.75}
+\definecolor{backcolour}{rgb}{0.98,0.98,0.98}
+
+\lstdefinestyle{estiloc}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=6pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!25}
+}
+\lstset{style=estiloc}
+
+\begin{document}
+
+% =========================================================================
+% CAPA
+% =========================================================================
+\thispagestyle{empty}
+\hypersetup{pageanchor=false}
+\begin{center}
+    {\fontsize{35.83}{42}\selectfont \textbf{\textsf{\textcolor[RGB]{25,25,25}{U}\hspace{1pt}\textcolor[RGB]{150,20,20}{F}\hspace{1pt}\textcolor[RGB]{200,140,20}{V}}}}\\[0.25cm]
+    {\normalsize SERVIÇO PÚBLICO FEDERAL $\cdot$ MINISTÉRIO DA EDUCAÇÃO}\\[0.12cm]
+    {\normalsize UNIVERSIDADE FEDERAL DE VIÇOSA $\cdot$ UFV}\\[0.12cm]
+    {\normalsize CAMPUS FLORESTAL}\\[4.5cm]
+
+    {\large \textbf{Trabalho Prático 3 - PAA}}\\[0.3cm]
+    {\large \textbf{Casamento Exato de Padrões e Criptografia por Cifra de Deslocamento}}\\[1.5cm]
+
+    \begin{flushright}
+        Gabriel Marcus de Oliveira Felix --- Matrícula: 5792 \\
+        Otávio Soares Pedroso --- Matrícula: 6593 \\
+        Pedro Mendes Gonzaga --- Matrícula: 6563 \\
+        Rafaella Ferreira Pinheiro Silva --- Matrícula: 5363 \\
+        Tomás Viana Resende --- Matrícula: 6556
+    \end{flushright}
+
+    \vfill
+    {\normalsize Florestal - MG}\\[0.12cm]
+    {\normalsize 2026}
+\end{center}
+
+\newpage
+\hypersetup{pageanchor=true}
+\tableofcontents
+\thispagestyle{plain}
+
+\newpage
+
+% =========================================================================
+% 1. INTRODUÇÃO
+% =========================================================================
+\section{Introdução}
+
+Este relatório apresenta o desenvolvimento, a análise teórica e os resultados experimentais referentes à implementação da \textbf{Tarefa A (Casamento Exato de Padrões)} do Trabalho Prático 3 da disciplina de \textbf{Projeto e Análise de Algoritmos (PAA)}, ministrada na Universidade Federal de Viçosa (UFV) --- Campus Florestal.
+
+O objetivo desta etapa é implementar a busca exata de padrões em cadeias de caracteres na linguagem C (padrão C99) utilizando o algoritmo \textbf{Boyer-Moore-Horspool (BMH)}, juntamente com a interface de leitura de arquivos e padrões, o menu de execução, o sistema de compilação (\texttt{Makefile}) e os casos de teste para medição de desempenho. O contrato de funções foi definido em conjunto para permitir a integração com o algoritmo \textbf{Boyer-Moore (BM)}.
+
+% =========================================================================
+% 2. VISÃO GERAL DA SOLUÇÃO
+% =========================================================================
+\section{Visão geral da solução}
+
+O projeto foi organizado de forma modular em C99, separando cabeçalhos públicos (\texttt{include/}), implementações (\texttt{src/}), casos e testes unitários (\texttt{testes/}) e documentação (\texttt{docs/}). A compilação é automatizada por um \texttt{Makefile} multiplataforma (Windows com MinGW-w64 e Linux) utilizando as flags \texttt{-Wall -Wextra -std=c99 -O2 -Iinclude}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.82\textwidth}
+        \ttfamily\small
+        \begin{tabular}{|l|}
+        \hline
+        TP3/ \\
+        \quad include/ \\
+        \quad \quad algoritmos.h \quad\quad interface.h \\
+        \quad src/ \\
+        \quad \quad main.c \quad\quad\quad\quad interface.c \\
+        \quad \quad algoritmos/ \\
+        \quad \quad \quad bmh.c \\
+        \quad testes/ \\
+        \quad \quad gerar\_casos.py \quad manifesto.csv \\
+        \quad \quad teste\_bmh.c \quad\quad\quad teste\_interface.c \\
+        \quad \quad textos/ \quad\quad\quad\quad padroes/ \\
+        \quad docs/ \\
+        \quad \quad TP03\_doc.tex \\
+        \quad Makefile \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \caption{Estrutura de diretórios e módulos do projeto.}
+    \label{fig:estrutura}
+\end{figure}
+
+Para a Tarefa A, definiu-se um contrato único em \texttt{include/algoritmos.h} para que as funções de busca recebam os mesmos parâmetros e produzam o mesmo formato de saída (vetor dinâmico de índices base 0, incluindo ocorrências sobrepostas). Dessa forma, o módulo principal (\texttt{src/main.c}) aciona o BMH diretamente e mantém o suporte pronto para cronometrar e comparar o BM assim que o módulo correspondente for integrado.
+
+% =========================================================================
+% 3. TAREFA A — CASAMENTO EXATO DE PADRÕES
+% =========================================================================
+\section{Tarefa A --- Casamento exato de padrões}
+
+\subsection{Algoritmos escolhidos}
+
+Os algoritmos escolhidos pelo grupo para o casamento exato de padrões foram o \textbf{Boyer-Moore-Horspool (BMH)} e o \textbf{Boyer-Moore (BM)}. Ambos realizam a leitura dos arquivos em modo binário (\texttt{"rb"}) e operam sobre bytes (\texttt{unsigned char}, alfabeto $|\Sigma| = 256$), garantindo compatibilidade com textos ASCII, UTF-8 (acentuação) e eventuais bytes nulos intermediários sem depender de terminação em \texttt{'\textbackslash 0'}.
+
+O contrato comum definido em \texttt{include/algoritmos.h} estabelece as assinaturas:
+\begin{lstlisting}[language=C, caption={Contrato comum dos algoritmos de busca exata em \texttt{include/algoritmos.h}.}]
+typedef size_t *(*AlgoritmoBuscaFn)(const char *texto, size_t n_texto,
+                                    const char *padrao, size_t n_padrao,
+                                    size_t *n_ocorrencias);
+
+size_t *bmh_buscar(const char *texto, size_t n_texto, const char *padrao,
+                   size_t n_padrao, size_t *n_ocorrencias);
+
+size_t *bm_buscar(const char *texto, size_t n_texto, const char *padrao,
+                  size_t n_padrao, size_t *n_ocorrencias);
+\end{lstlisting}
+
+As funções retornam um vetor alocado dinamicamente com todas as posições iniciais encontradas (em ordem crescente) e gravam a quantidade em \texttt{*n\_ocorrencias}. Caso não haja ocorrências ou os parâmetros sejam inválidos (\texttt{n\_padrao == 0}, \texttt{n\_padrao > n\_texto} ou ponteiros nulos), retornam \texttt{NULL} e atribuem \texttt{0} a \texttt{*n\_ocorrencias}.
+
+\subsection{Boyer-Moore-Horspool (BMH)}
+
+\subsubsection*{Variante escolhida e ideia principal}
+
+Foi adotada a variante clássica proposta por Horspool (1980). Em vez de manter as duas heurísticas do Boyer-Moore original (mau caractere e bom sufixo) e consultar o deslocamento na posição exata da falha, o BMH utiliza \textbf{exclusivamente uma tabela de mau caractere} indexada sempre pelo \textbf{último caractere da janela atual do texto} (\texttt{texto[i + n\_padrao - 1]}).
+
+Essa simplificação elimina o pré-processamento de sufixos e reduz o trabalho por iteração a uma única leitura em vetor, mantendo na prática saltos próximos ao comprimento $m$ do padrão em textos com alfabeto amplo.
+
+\subsubsection*{Estruturas de dados e construção da implementação}
+
+A implementação em \texttt{src/algoritmos/bmh.c} utiliza duas estruturas principais:
+\begin{enumerate}
+    \item \textbf{Tabela de deslocamento (\texttt{size\_t shift[256]}):} arranjo estático na pilha de execução, indexado por \texttt{unsigned char}, garantindo acesso em $\mathcal{O}(1)$ sem alocações dinâmicas auxiliares.
+    \item \textbf{Vetor dinâmico de ocorrências (\texttt{size\_t *ocorrencias}):} alocado sob demanda na primeira ocorrência (\texttt{CAPACIDADE\_INICIAL = 16}) e redimensionado exponencialmente (fator 2 via \texttt{realloc}) pela função auxiliar \texttt{registrar\_ocorrencia}. Quando não existem ocorrências no texto, nenhuma alocação no \textit{heap} é realizada.
+\end{enumerate}
+
+Na etapa de pré-processamento (\texttt{bmh\_preprocessar}), todas as 256 entradas de \texttt{shift} recebem o valor padrão \texttt{n\_padrao}. Em seguida, percorre-se apenas o prefixo \texttt{0 .. n\_padrao - 2}:
+
+\begin{lstlisting}[language=C, caption={Pré-processamento da tabela de deslocamento do BMH (\texttt{src/algoritmos/bmh.c}).}]
+static void bmh_preprocessar(const char *padrao, size_t n_padrao,
+                             size_t shift[ALFABETO]) {
+  for (size_t i = 0; i < ALFABETO; i++) {
+    shift[i] = n_padrao;
+  }
+  // Omite o ultimo caractere do padrao para garantir deslocamento >= 1
+  for (size_t i = 0; i < n_padrao - 1; i++) {
+    shift[(unsigned char)padrao[i]] = n_padrao - 1 - i;
+  }
+}
+\end{lstlisting}
+
+A omissão intencional de \texttt{padrao[n\_padrao - 1]} nesse laço assegura duas propriedades essenciais: todo deslocamento na busca é no mínimo $1$ (evitando laços infinitos) e, caso o último caractere do padrão também apareça anteriormente no próprio padrão, prevalece sua ocorrência mais à direita em \texttt{padrao[0 .. n\_padrao - 2]}.
+
+Durante a fase de busca em \texttt{bmh\_buscar}, cada janela iniciada em \texttt{i} é comparada da direita para a esquerda (\texttt{j} de \texttt{n\_padrao} até \texttt{0}). Quando \texttt{j == 0}, o índice \texttt{i} é registrado. Em qualquer desfecho (casamento ou falha), a janela avança pelo valor de \texttt{shift[(unsigned char)texto[i + n\_padrao - 1]]}, utilizando a guarda \texttt{if (salto > limite - i) break;} para prevenir \textit{overflow} de \texttt{size\_t} ao final do texto e preservar a detecção de ocorrências sobrepostas.
+
+\begin{lstlisting}[language=C, caption={Laço principal de casamento e salto seguro no BMH (\texttt{src/algoritmos/bmh.c}).}]
+  while (i <= limite) {
+    size_t j = n_padrao;
+    while (j > 0 && texto[i + j - 1] == padrao[j - 1]) {
+      j--;
+    }
+
+    if (j == 0) {
+      if (!registrar_ocorrencia(&ocorrencias, &qtd, &capacidade, i)) {
+        free(ocorrencias);
+        *n_ocorrencias = 0;
+        return NULL;
+      }
+    }
+
+    // Desloca pelo ultimo caractere alinhado da janela no texto
+    size_t salto = shift[(unsigned char)texto[i + n_padrao - 1]];
+    if (salto > limite - i) {
+      break;
+    }
+    i += salto;
+  }
+\end{lstlisting}
+
+\subsubsection*{Complexidade do BMH}
+
+Considerando $n = \text{n\_texto}$, $m = \text{n\_padrao}$, $|\Sigma| = 256$ e $k$ ocorrências encontradas:
+\begin{itemize}
+    \item \textbf{Pré-processamento:} $\Theta(|\Sigma| + m)$ em tempo.
+    \item \textbf{Melhor caso:} $\Omega(n/m)$, quando o caractere \texttt{texto[i + m - 1]} não pertence a \texttt{padrao[0..m-2]}, permitindo saltos de tamanho $m$ com apenas $1$ comparação por janela.
+    \item \textbf{Caso médio:} $\mathcal{O}(n)$ (sublinear em inspeções de caracteres em textos naturais ou aleatórios com alfabeto amplo).
+    \item \textbf{Pior caso:} $\Theta(n \cdot m)$, observado em entradas altamente repetitivas como $T = \text{a}^n$ e $P = \text{ba}^{m-1}$, nas quais \texttt{shift['a'] = 1} e ocorrem $m$ comparações a cada deslocamento unitário.
+    \item \textbf{Espaço auxiliar:} $\Theta(|\Sigma| + k)$.
+\end{itemize}
+
+\subsection{Boyer-Moore (BM)}
+% A ser preenchido após implementação de src/algoritmos/bm.c pela dupla.
+
+\subsection{Interface de entrada}
+
+A interface com o usuário foi dividida entre os módulos \texttt{src/interface.c} (leitura de arquivos e padrões) e \texttt{src/main.c} (menu interativo e modo CLI).
+
+Em \texttt{src/interface.c}, a leitura de arquivos (\texttt{ler\_arquivo\_texto} e \texttt{ler\_arquivo\_padrao}) abre os arquivos em modo binário (\texttt{"rb"}), consulta o tamanho via \texttt{fseek}/\texttt{ftell} para realizar uma única alocação exata (com \textit{fallback} em blocos de 4096 bytes para fluxos não reposicionáveis) e valida que o padrão não é vazio. Para entradas pelo teclado, a função \texttt{ler\_padrao\_stdin} realiza alocação dinâmica crescente, permitindo padrões de qualquer comprimento sem truncamento.
+
+Em \texttt{src/main.c}, ao executar o programa sem argumentos, exibe-se um menu interativo contendo as opções:
+\begin{enumerate}
+    \item Carregar arquivo de texto;
+    \item Informar padrão de busca (digitado no terminal);
+    \item Carregar padrão a partir de arquivo;
+    \item Buscar com Boyer-Moore-Horspool (BMH);
+    \item Buscar com Boyer-Moore (BM);
+    \item Comparar BMH e BM (tempo e consistência dos índices);
+    \item Entrada rápida (arquivo + padrão + busca BMH);
+    \item Sair.
+\end{enumerate}
+
+O programa também mantém estado do texto e do padrão carregados em memória, permitindo testar múltiplos algoritmos sobre a mesma entrada sem reler o disco. A função \texttt{exibir\_ocorrencias} apresenta o tempo de busca, o total de ocorrências e os primeiros índices encontrados acompanhados de um trecho sanitizado do texto.
+
+\subsection{Casos de teste (textos e padrões)}
+
+Os casos de teste são gerados de forma determinística pelo script \texttt{testes/gerar\_casos.py} (semente fixa \texttt{42}), produzindo os arquivos em \texttt{testes/textos/} e \texttt{testes/padroes/} e indexando todos os pares em \texttt{testes/manifesto.csv}. Foram projetadas quatro categorias complementares:
+
+\begin{enumerate}
+    \item \textbf{Casos funcionais (validação):} texto em português (\texttt{func\_portugues.txt}, $332$ B) com padrão presente (\texttt{"algoritmo"}, 4 ocorrências) e ausente (\texttt{"quicksort"}, 0 ocorrências), além de teste de sobreposição (\texttt{"aba"} em \texttt{"ababababacabaababa"}, 7 ocorrências).
+    \item \textbf{Série 1 --- Escala do texto $n$ (ASCII, $|\Sigma| = 68$, $m = 32$ B fixo):} textos com $n \in \{100\,\text{kB}, 250\,\text{kB}, 500\,\text{kB}, 1\,\text{MB}, 2\,\text{MB}, 4\,\text{MB}\}$ e padrão de 32 bytes injetado em 5 posições.
+    \item \textbf{Série 2 --- Escala do padrão $m$ (DNA, $|\Sigma| = 4$, $n = 2\,\text{MB}$ fixo):} texto aleatório sobre o alfabeto \texttt{\{A, C, G, T\}} com padrões de comprimento $m \in \{4, 8, 16, 32, 64, 128, 256\}$ bytes.
+    \item \textbf{Série 3 --- Casos patológicos ($n = 200\,\text{kB}$, $m = 64$ B):} texto \texttt{"aaa..."} com padrão \texttt{"baaa..."} (pior caso $\Theta(n \cdot m)$ da heurística de mau caractere) e texto periódico \texttt{"abab..."} com padrão \texttt{"cabab...a"}.
+\end{enumerate}
+
+Além dos arquivos de experimento, os testes unitários automatizados em \texttt{testes/teste\_bmh.c} e \texttt{testes/teste\_interface.c} (executados via \texttt{make test}) validam casos de borda, UTF-8, bytes nulos e 150 entradas aleatórias comparadas contra um oráculo de força bruta $\mathcal{O}(n \cdot m)$.
+
+\subsection{Medição de tempo e geração do gráfico}
+
+Conforme exigido na especificação, a medição de tempo isola exclusivamente a chamada da função de casamento exato (\texttt{bmh\_buscar} ou \texttt{bm\_buscar}), desconsiderando leitura de arquivo, alocação prévia de entrada e impressão dos resultados. Para garantir resolução de microssegundos mesmo em execuções muito rápidas, \texttt{obter\_tempo\_segundos} utiliza \texttt{QueryPerformanceCounter} no Windows e \texttt{clock\_gettime(CLOCK\_MONOTONIC)} no Linux.
+
+Em modo de \textit{benchmark} (\texttt{./tp3 --bench testes/manifesto.csv --alg ambos --reps 20}), cada caso é executado 20 vezes e o programa calcula a média aritmética em segundos e milissegundos, emitindo a saída em formato CSV pronto para geração do gráfico comparativo com duas curvas (BMH e BM).
+
+% =========================================================================
+% 4. TAREFA B — CIFRA DE DESLOCAMENTO
+% =========================================================================
+\section{Tarefa B --- Cifra de deslocamento}
+
+\subsection{Visão geral e estrutura}
+\subsection{Criptografia e descriptografia com chave inteira}
+\subsection{Chave aleatória e tabela de frequências}
+\subsection{Chute da chave por frequências}
+\subsection{Interface da Tarefa B}
+
+% =========================================================================
+% 5. TESTES E RESULTADOS
+% =========================================================================
+\section{Testes e resultados}
+
+\subsection{Screenshots da Tarefa A}
+
+\subsection{Gráfico e discussão (A)}
+
+A Tabela~\ref{tab:resultados_a} reúne os tamanhos de texto ($n$) e padrão ($m$) utilizados no experimento e os tempos médios (20 repetições, compilado com \texttt{gcc -O2}) já obtidos para o algoritmo BMH. A coluna do BM será preenchida após a integração de \texttt{src/algoritmos/bm.c} via \texttt{make bench}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tempos médios de execução na Tarefa A (20 repetições, \texttt{gcc -O2}).}
+    \label{tab:resultados_a}
+    \small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{|l|l|r|r|r|r|r|}
+        \hline
+        \textbf{Série} & \textbf{Caso} & \textbf{$n$ (bytes)} & \textbf{$m$ (bytes)} & \textbf{Ocorr.} & \textbf{BMH (ms)} & \textbf{BM (ms)} \\
+        \hline
+        Série 1 (ASCII) & \texttt{ascii\_n\_100k} & 100.000 & 32 & 5 & 0,0185 & --- \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_250k} & 250.000 & 32 & 5 & 0,0399 & --- \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_500k} & 500.000 & 32 & 5 & 0,0846 & --- \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_1m}   & 1.000.000 & 32 & 5 & 0,1494 & --- \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_2m}   & 2.000.000 & 32 & 5 & 0,3727 & --- \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_4m}   & 4.000.000 & 32 & 5 & 0,7703 & --- \\
+        \hline
+        Série 2 (DNA)   & \texttt{dna\_m\_4}      & 2.000.000 & 4   & 7.912 & 5,3099 & --- \\
+        Série 2 (DNA)   & \texttt{dna\_m\_8}      & 2.000.000 & 8   & 38    & 3,8613 & --- \\
+        Série 2 (DNA)   & \texttt{dna\_m\_16}     & 2.000.000 & 16  & 4     & 4,5196 & --- \\
+        Série 2 (DNA)   & \texttt{dna\_m\_32}     & 2.000.000 & 32  & 4     & 6,7159 & --- \\
+        Série 2 (DNA)   & \texttt{dna\_m\_64}     & 2.000.000 & 64  & 4     & 5,8619 & --- \\
+        Série 2 (DNA)   & \texttt{dna\_m\_128}    & 2.000.000 & 128 & 4     & 3,5351 & --- \\
+        Série 2 (DNA)   & \texttt{dna\_m\_256}    & 2.000.000 & 256 & 4     & 7,0754 & --- \\
+        \hline
+        Série 3 (Pior)  & \texttt{pior\_caso\_aaa\_baaa} & 200.000 & 64 & 0 & 8,2846 & --- \\
+        Série 3 (Per.)  & \texttt{periodico\_ab}        & 200.000 & 64 & 0 & 4,3115 & --- \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textit{[Inserir aqui a figura do gráfico com as duas curvas (BMH e BM) após a execução conjunta com \texttt{make bench}.]}
+
+\subsubsection*{Discussão dos resultados}
+
+\begin{itemize}
+    \item \textbf{Crescimento linear com saltos amplos (Série 1):} em textos ASCII de 100\,kB a 4\,MB, o tempo do BMH cresce linearmente com $n$ ($0{,}0185\,\text{ms} \to 0{,}7703\,\text{ms}$), mantendo taxa efetiva elevada devido aos saltos próximos de $m = 32$.
+    \item \textbf{Influência do tamanho do alfabeto (Série 2):} para $n = 2\,\text{MB}$ e $m = 32$, o alfabeto DNA ($|\Sigma| = 4$) reduz drasticamente o salto médio do mau caractere, elevando o tempo do BMH para $6{,}7159\,\text{ms}$ ($\approx 18\times$ superior ao texto ASCII equivalente).
+    \item \textbf{Comportamento de pior caso (Série 3):} no caso \texttt{pior\_caso\_aaa\_baaa} ($n = 200\,\text{kB}$, $m = 64$), o BMH consome $8{,}2846\,\text{ms}$, confirmando a degradação para $\Theta(n \cdot m)$ quando todos os deslocamentos ficam limitados a 1 byte.
+\end{itemize}
+
+\subsection{Screenshots da Tarefa B}
+\subsection{Resultados do chute de chave}
+
+% =========================================================================
+% 6. FUNCIONALIDADES EXTRAS
+% =========================================================================
+\section{Funcionalidades extras}
+
+Na Tarefa A, além dos requisitos obrigatórios da especificação, foram implementados os seguintes recursos adicionais:
+\begin{itemize}
+    \item \textbf{Modo de linha de comando e geração automática de CSV (\texttt{--bench} e \texttt{--csv}):} permite executar toda a bateria de testes de \texttt{testes/manifesto.csv} com múltiplas repetições e exportar os tempos médios diretamente para plotagem do gráfico comparativo.
+    \item \textbf{Integração automática no \texttt{Makefile}:} a compilação detecta automaticamente a presença de \texttt{src/algoritmos/bm.c} e habilita a comparação lado a lado entre BMH e BM com verificação de consistência dos índices retornados.
+    \item \textbf{Leitura de padrões a partir de arquivo e verificação via oráculo:} suporte a padrões extensos por arquivo (\texttt{ler\_arquivo\_padrao}) e suíte de testes unitários automatizados (\texttt{make test}) com verificação contra busca ingênua.
+\end{itemize}
+
+% =========================================================================
+% 7. CONCLUSÃO
+% =========================================================================
+\section{Conclusão}
+
+O desenvolvimento da minha parte na Tarefa A do Trabalho Prático 3 permitiu aplicar na prática conceitos de processamento de cadeias em C. A implementação do algoritmo Boyer-Moore-Horspool demonstrou como uma heurística baseada apenas no último caractere da janela alcança desempenho linear com constante reduzida para textos naturais e alfabetos amplos, ao mesmo tempo em que os testes em DNA e em cadeias repetitivas evidenciaram suas limitações assintóticas no pior caso ($\Theta(n \cdot m)$).
+
+% =========================================================================
+% 8. REFERÊNCIAS
+% =========================================================================
+\section{Referências}
+
+\begin{enumerate}
+    \item HORSPOOL, R. N. \textit{Practical fast searching in strings}. Software: Practice and Experience, v. 10, n. 6, p. 501--506, 1980.
+    \item BOYER, R. S.; MOORE, J. S. \textit{A fast string searching algorithm}. Communications of the ACM, v. 20, n. 10, p. 762--772, 1977.
+    \item CORMEN, T. H. et al. \textit{Algoritmos: Teoria e Prática}. 3. ed. Rio de Janeiro: Elsevier, 2012. Capítulo 32 (Correspondência de Cadeias).
+\end{enumerate}
+
+\end{document}
