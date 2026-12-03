@@ -19,7 +19,7 @@
 \setlength{\parskip}{0pt}
 
 \usepackage{graphicx}
-\graphicspath{{prints/}}
+\graphicspath{{./}{prints/}}
 \usepackage{xcolor}
 \usepackage{amsmath}
 \usepackage{listings}
@@ -345,6 +345,47 @@ Em modo de \textit{benchmark} (\texttt{./tp3 --bench testes/manifesto.csv --alg 
 \section{Testes e resultados}
 
 \subsection{Screenshots da Tarefa A}
+
+As Figuras~\ref{fig:menu_op1} a~\ref{fig:menu_op0} ilustram o fluxo completo de execução do menu interativo desenvolvido para a Tarefa A, utilizando o arquivo de texto \texttt{testes/textos/func\_portugues.txt} ($332$ bytes).
+
+Na Figura~\ref{fig:menu_op1}, observa-se a seleção da opção~1 para carregar o arquivo de texto em memória, atualizando o cabeçalho do menu com o caminho e o tamanho em bytes. Na Figura~\ref{fig:menu_op2}, utiliza-se a opção~2 para informar um padrão diretamente pelo teclado (\texttt{"aba"}), enquanto a Figura~\ref{fig:menu_op3} demonstra a opção~3, carregando o padrão \texttt{"algoritmo"} ($9$ bytes) a partir do arquivo \texttt{testes/padroes/func\_pat\_algoritmo.txt}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\detokenize{menu opção 1.png}}
+    \caption{Execução da opção 1 do menu: carregamento do arquivo de texto \texttt{func\_portugues.txt}.}
+    \label{fig:menu_op1}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\detokenize{menu opcao 2.png}}
+    \caption{Execução da opção 2 do menu: entrada manual do padrão de busca pelo teclado.}
+    \label{fig:menu_op2}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\detokenize{menu opcao 4.png}}
+    \caption{Execução da opção 3 do menu: carregamento do padrão a partir do arquivo \texttt{func\_pat\_algoritmo.txt}.}
+    \label{fig:menu_op3}
+\end{figure}
+
+Em seguida, a Figura~\ref{fig:menu_op4} apresenta o resultado da opção~4 (busca com BMH), exibindo o tempo isolado do casamento exato ($0{,}000158\,\text{s}$), o total de $4$ ocorrências e os respectivos índices (base~0) com trecho de contexto. Por fim, a Figura~\ref{fig:menu_op0} registra o encerramento do programa por meio da opção~0, liberando a memória alocada.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{\detokenize{menu opcao 3.png}}
+    \caption{Execução da opção 4 do menu: resultado da busca com Boyer-Moore-Horspool (BMH).}
+    \label{fig:menu_op4}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\detokenize{menu opcao 0.png}}
+    \caption{Execução da opção 0 do menu: encerramento do programa.}
+    \label{fig:menu_op0}
+\end{figure}
 
 \subsection{Gráfico e discussão (A)}
 
