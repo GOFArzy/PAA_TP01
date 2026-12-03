@@ -1,0 +1,19 @@
+serie,caso,arquivo_texto,n_texto,arquivo_padrao,n_padrao,observacao
+funcional,pt_comum,testes/textos/func_portugues.txt,332,testes/padroes/func_pat_algoritmo.txt,9,Ocorrencias multiplas em texto em portugues
+funcional,pt_ausente,testes/textos/func_portugues.txt,332,testes/padroes/func_pat_ausente.txt,9,Padrao inexistente no texto
+funcional,sobreposto,testes/textos/func_sobreposto.txt,18,testes/padroes/func_pat_sobreposto.txt,3,Ocorrencias sobrepostas
+serie1_escala_n,ascii_n_100k,testes/textos/s1_ascii_100k.txt,100000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (100000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_250k,testes/textos/s1_ascii_250k.txt,250000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (250000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_500k,testes/textos/s1_ascii_500k.txt,500000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (500000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_1m,testes/textos/s1_ascii_1m.txt,1000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (1000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_2m,testes/textos/s1_ascii_2m.txt,2000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (2000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_4m,testes/textos/s1_ascii_4m.txt,4000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (4000000 bytes) com m=32 fixo
+serie2_escala_m,dna_m_4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_4.txt,4,Alfabeto DNA n=2MB fixo m=4
+serie2_escala_m,dna_m_8,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_8.txt,8,Alfabeto DNA n=2MB fixo m=8
+serie2_escala_m,dna_m_16,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_16.txt,16,Alfabeto DNA n=2MB fixo m=16
+serie2_escala_m,dna_m_32,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_32.txt,32,Alfabeto DNA n=2MB fixo m=32
+serie2_escala_m,dna_m_64,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_64.txt,64,Alfabeto DNA n=2MB fixo m=64
+serie2_escala_m,dna_m_128,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_128.txt,128,Alfabeto DNA n=2MB fixo m=128
+serie2_escala_m,dna_m_256,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_256.txt,256,Alfabeto DNA n=2MB fixo m=256
+serie3_pior_caso,pior_caso_aaa_baaa,testes/textos/s3_repetitivo_200k.txt,200000,testes/padroes/s3_pat_pior_64.txt,64,Pior caso O(n*m): texto aaa... e padrao baaa...
+serie3_pior_caso,periodico_ab,testes/textos/s3_periodico_ab_200k.txt,200000,testes/padroes/s3_pat_periodico_64.txt,64,Texto periodico abab... e padrao cabab...a
