@@ -90,6 +90,8 @@ analise: $(EXEC_PRINCIPAL)$(EXT)
 
 # Regenera textos, padroes e manifesto dos casos de teste (executar na raiz).
 casos:
+	mkdir -p testes/textos testes/padroes
+	rm -f testes/textos/* testes/padroes/*
 	$(CC) $(CFLAGS) -o gerar_casos$(EXT) testes/gerar_casos.c
 	./gerar_casos$(EXT)
 

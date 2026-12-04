@@ -216,7 +216,7 @@ static int acao_carregar_padrao_arquivo(EstadoPrograma *st) {
 
 // ---- Casos de teste prontos (lidos de testes/manifesto.csv) ----
 
-#define MAX_CASOS_PRONTOS 64
+#define MAX_CASOS_PRONTOS 128
 #define ARQ_MANIFESTO "testes/manifesto.csv"
 
 typedef struct {
@@ -273,7 +273,7 @@ static int carregar_manifesto(CasoPronto *lista, int max) {
 }
 
 static int acao_escolher_caso(EstadoPrograma *st) {
-  CasoPronto lista[MAX_CASOS_PRONTOS];
+  static CasoPronto lista[MAX_CASOS_PRONTOS];
   int qtd = carregar_manifesto(lista, MAX_CASOS_PRONTOS);
   if (qtd < 0) {
     printf("\nNao achei %s.\n", ARQ_MANIFESTO);
@@ -286,32 +286,65 @@ static int acao_escolher_caso(EstadoPrograma *st) {
     return 0;
   }
 
-  printf("\nCasos de teste prontos:\n");
-  printf("  %-3s %-22s %14s %12s\n", "#", "caso", "texto (bytes)",
-         "padrao (b)");
-  const char *serie_atual = "";
+  // Passo 1: escolher o grupo (serie) de casos
+  char series[MAX_CASOS_PRONTOS][48];
+  int contagem[MAX_CASOS_PRONTOS];
+  int nseries = 0;
   for (int i = 0; i < qtd; i++) {
-    if (strcmp(serie_atual, lista[i].serie) != 0) {
-      serie_atual = lista[i].serie;
-      printf("  -- %s --\n", serie_atual);
+    if (nseries == 0 ||
+        strcmp(series[nseries - 1], lista[i].serie) != 0) {
+      snprintf(series[nseries], sizeof(series[nseries]), "%.47s", lista[i].serie);
+      contagem[nseries++] = 0;
     }
-    printf("  %-3d %-22s %14zu %12zu\n", i + 1, lista[i].caso,
-           lista[i].n_texto, lista[i].n_padrao);
+    contagem[nseries - 1]++;
+  }
+
+  printf("\nGrupos de casos de teste:\n");
+  printf("  %-3s %-24s %s\n", "#", "grupo", "casos");
+  for (int s = 0; s < nseries; s++) {
+    printf("  %-3d %-24s %d\n", s + 1, series[s], contagem[s]);
   }
 
   char linha[32];
-  if (ler_linha_stdin("Numero do caso (Enter = cancelar): ", linha,
+  if (ler_linha_stdin("Numero do grupo (Enter = cancelar): ", linha,
                       sizeof(linha)) != INTERFACE_OK ||
       linha[0] == '\0') {
     printf("Cancelado: nada foi alterado.\n");
     return 0;
   }
   char *fim = NULL;
-  long escolha = strtol(linha, &fim, 10);
-  if (fim == linha || *fim != '\0' || escolha < 1 || escolha > qtd) {
-    printf("Numero invalido: '%s' (use de 1 a %d).\n", linha, qtd);
+  long grupo = strtol(linha, &fim, 10);
+  if (fim == linha || *fim != '\0' || grupo < 1 || grupo > nseries) {
+    printf("Numero invalido: '%s' (use de 1 a %d).\n", linha, nseries);
     return 0;
   }
+
+  // Passo 2: escolher o caso dentro do grupo
+  int primeiro = 0;
+  for (int s = 0; s < grupo - 1; s++) {
+    primeiro += contagem[s];
+  }
+  int total_grupo = contagem[grupo - 1];
+  printf("\nCasos do grupo %s:\n", series[grupo - 1]);
+  printf("  %-3s %-22s %14s %12s\n", "#", "caso", "texto (bytes)",
+         "padrao (b)");
+  for (int j = 0; j < total_grupo; j++) {
+    CasoPronto *cj = &lista[primeiro + j];
+    printf("  %-3d %-22s %14zu %12zu\n", j + 1, cj->caso, cj->n_texto,
+           cj->n_padrao);
+  }
+  if (ler_linha_stdin("Numero do caso (Enter = cancelar): ", linha,
+                      sizeof(linha)) != INTERFACE_OK ||
+      linha[0] == '\0') {
+    printf("Cancelado: nada foi alterado.\n");
+    return 0;
+  }
+  long escolha = strtol(linha, &fim, 10);
+  if (fim == linha || *fim != '\0' || escolha < 1 || escolha > total_grupo) {
+    printf("Numero invalido: '%s' (use de 1 a %d).\n", linha, total_grupo);
+    return 0;
+  }
+  escolha += primeiro;
 
   CasoPronto *c = &lista[escolha - 1];
   char *novo_texto = NULL, *novo_padrao = NULL;

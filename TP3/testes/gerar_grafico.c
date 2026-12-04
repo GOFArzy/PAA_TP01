@@ -1,13 +1,3 @@
-// gerar_grafico.c - Gera os graficos da Tarefa A (BMH x BM) diretamente em PNG,
-// sem bibliotecas externas: rasterizador proprio, fonte bitmap embutida
-// (fonte_bitmap.h) e codificador PNG com compressao deflate (Huffman fixo).
-//
-// Para cada (caso, algoritmo) toma a MEDIANA entre as execucoes informadas,
-// grava a tabela de resultados em CSV e tres graficos PNG no diretorio de saida.
-//
-// Compilar: gcc -std=c99 -O2 -o gerar_grafico testes/gerar_grafico.c -lm
-// Usar:     ./gerar_grafico docs/prints testes/resultados_bench.csv run1.csv run2.csv ...
-
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -16,13 +6,9 @@
 
 #include "fonte_bitmap.h"
 
-#define MAX_CASOS 64
+#define MAX_CASOS 160
 #define MAX_RUNS 32
-
-// ======================================================================
 // Dados do benchmark
-// ======================================================================
-
 typedef struct {
   char serie[48], caso[64];
   size_t n, m, ocorr;
@@ -30,6 +16,8 @@ typedef struct {
   int nt[2];
   double med[2];
   double cpb[2]; // comparacoes por byte do texto (extra)
+  int faixa;                  // 1 = caso agregado (media de varios padroes)
+  double fmin[2][2], fmax[2][2]; // [modo][algoritmo]: minimo e maximo
 } Caso;
 
 static Caso casos[MAX_CASOS];
@@ -133,10 +121,56 @@ static void carregar_comp(const char *caminho) {
   fclose(fp);
 }
 
-// ======================================================================
+// Agrega a serie 2: uma linha por m, com a media dos padroes sorteados.
+// As linhas originais ficam na serie "serie2_escala_m" (detalhe) e as medias na
+// serie "serie2_media". Retorna quantas linhas agregadas foram criadas.
+static int agregar_serie2(void) {
+  int original = ncasos, criadas = 0;
+  for (int i = 0; i < original; i++) {
+    if (strcmp(casos[i].serie, "serie2_escala_m")) continue;
+    size_t m = casos[i].m;
+    int ja = 0;
+    for (int j = original; j < ncasos; j++)
+      if (casos[j].m == m) ja = 1;
+    if (ja) continue;
+    char nome[64];
+    snprintf(nome, sizeof(nome), "dna_m_%zu_media", m);
+    Caso *a = achar_ou_criar("serie2_media", nome);
+    if (!a) return criadas;
+    a->n = casos[i].n;
+    a->m = m;
+    a->faixa = 1;
+    int cont = 0;
+    double soma_oc = 0;
+    for (int g = 0; g < 2; g++)
+      for (int md = 0; md < 2; md++) {
+        a->fmin[md][g] = 1e300;
+        a->fmax[md][g] = -1e300;
+      }
+    for (int j = 0; j < original; j++) {
+      if (strcmp(casos[j].serie, "serie2_escala_m") || casos[j].m != m) continue;
+      cont++;
+      soma_oc += (double)casos[j].ocorr;
+      for (int g = 0; g < 2; g++) {
+        double v[2] = {casos[j].med[g], casos[j].cpb[g]};
+        a->med[g] += v[0];
+        a->cpb[g] += v[1];
+        for (int md = 0; md < 2; md++) {
+          if (v[md] < a->fmin[md][g]) a->fmin[md][g] = v[md];
+          if (v[md] > a->fmax[md][g]) a->fmax[md][g] = v[md];
+        }
+      }
+    }
+    for (int g = 0; g < 2; g++) {
+      a->med[g] /= cont;
+      a->cpb[g] /= cont;
+    }
+    a->ocorr = (size_t)(soma_oc / cont + 0.5);
+    criadas++;
+  }
+  return criadas;
+}
 // Imagem RGB e primitivas de desenho
-// ======================================================================
-
 #define IW 960
 #define IH 600
 
@@ -207,11 +241,7 @@ static void circulo(double cx, double cy, double r, Cor c) {
     }
   }
 }
-
-// ----------------------------------------------------------------------
 // Texto (fonte bitmap embutida, strings em UTF-8)
-// ----------------------------------------------------------------------
-
 static const Glifo *achar_glifo(const Fonte *f, unsigned cp) {
   for (int i = 0; i < f->n; i++)
     if (f->g[i].cp == cp) return &f->g[i];
@@ -270,11 +300,7 @@ static void texto(const Fonte *f, double x, double ybase, const char *s,
     pen += g->adv;
   }
 }
-
-// ======================================================================
 // Codificador PNG (RGB 8 bits) com deflate de Huffman fixo e LZ77 simples
-// ======================================================================
-
 typedef struct {
   uint8_t *d;
   size_t n, cap;
@@ -453,11 +479,7 @@ static void salvar_png(const char *caminho) {
   free(z.d);
   fclose(f);
 }
-
-// ======================================================================
 // Graficos
-// ======================================================================
-
 #define ML 85  // margens
 #define MR 30
 #define MT 60
@@ -525,8 +547,11 @@ static void grafico_linhas(const char *caminho, const char *serie, int por_m,
 
   double ymax = 0;
   for (int a = 0; a < k; a++)
-    for (int g = 0; g < 2; g++)
-      if (VAL(&casos[idx[a]], g) > ymax) ymax = VAL(&casos[idx[a]], g);
+    for (int g = 0; g < 2; g++) {
+      Caso *cc = &casos[idx[a]];
+      double v = cc->faixa ? cc->fmax[modo_comp][g] : VAL(cc, g);
+      if (v > ymax) ymax = v;
+    }
   ymax *= 1.12; // folga para a legenda nao cobrir os dados
   double passo = passo_bonito(ymax);
   ymax = ceil(ymax / passo) * passo;
@@ -555,6 +580,16 @@ static void grafico_linhas(const char *caminho, const char *serie, int por_m,
     texto(&FONTE_P, px[a], IH - MB + 24, rot, PRETO, 1, 0);
   }
   for (int g = 0; g < 2; g++) {
+    for (int a = 0; a < k; a++) { // barra do minimo ao maximo entre os padroes
+      Caso *cc = &casos[idx[a]];
+      if (!cc->faixa) continue;
+      double xo = px[a] + (g ? 6 : -6);
+      double ylo = IH - MB - cc->fmin[modo_comp][g] / ymax * (IH - MT - MB);
+      double yhi = IH - MB - cc->fmax[modo_comp][g] / ymax * (IH - MT - MB);
+      linha(xo, ylo, xo, yhi, 1.5, COR_ALG[g]);
+      linha(xo - 4, ylo, xo + 4, ylo, 1.5, COR_ALG[g]);
+      linha(xo - 4, yhi, xo + 4, yhi, 1.5, COR_ALG[g]);
+    }
     for (int a = 0; a + 1 < k; a++)
       linha(px[a], py[g][a], px[a + 1], py[g][a + 1], 3.0, COR_ALG[g]);
     for (int a = 0; a < k; a++) {
@@ -563,6 +598,9 @@ static void grafico_linhas(const char *caminho, const char *serie, int por_m,
     }
   }
   legenda();
+  if (casos[idx[0]].faixa)
+    texto(&FONTE_P, IW - MR - 8, MT + 88, "barras: minimo e maximo dos padroes",
+          PRETO, 2, 0);
   salvar_png(caminho);
 }
 
@@ -599,6 +637,21 @@ static void grafico_barras(const char *caminho, const char *serie,
   salvar_png(caminho);
 }
 
+static void escrever_tabela(FILE *t, int com_comp, int detalhe) {
+  fprintf(t, "serie,caso,n_texto,n_padrao,ocorrencias,bmh_ms,bm_ms");
+  if (com_comp) fprintf(t, ",bmh_comp_por_byte,bm_comp_por_byte");
+  fprintf(t, "\n");
+  for (int i = 0; i < ncasos; i++) {
+    Caso *c = &casos[i];
+    int e_detalhe = !strcmp(c->serie, "serie2_escala_m");
+    if (e_detalhe != detalhe) continue;
+    fprintf(t, "%s,%s,%zu,%zu,%zu,%.4f,%.4f", c->serie, c->caso, c->n, c->m,
+            c->ocorr, c->med[0], c->med[1]);
+    if (com_comp) fprintf(t, ",%.4f,%.4f", c->cpb[0], c->cpb[1]);
+    fprintf(t, "\n");
+  }
+}
+
 int main(int argc, char **argv) {
   if (argc < 4) {
     fprintf(stderr,
@@ -619,17 +672,28 @@ int main(int argc, char **argv) {
   for (int i = 0; i < ncasos; i++)
     for (int g = 0; g < 2; g++)
       casos[i].med[g] = mediana(casos[i].t[g], casos[i].nt[g]);
+  if (arq_comp) carregar_comp(arq_comp);
+  agregar_serie2();
 
   FILE *t = fopen(argv[2], "w");
   if (!t) {
     fprintf(stderr, "Nao gravou %s\n", argv[2]);
     return 1;
   }
-  fprintf(t, "serie,caso,n_texto,n_padrao,ocorrencias,bmh_ms,bm_ms\n");
-  for (int i = 0; i < ncasos; i++)
-    fprintf(t, "%s,%s,%zu,%zu,%zu,%.4f,%.4f\n", casos[i].serie, casos[i].caso,
-            casos[i].n, casos[i].m, casos[i].ocorr, casos[i].med[0], casos[i].med[1]);
+  // a tabela principal traz as medias da serie 2; o detalhe fica em outro arquivo
+  escrever_tabela(t, arq_comp != NULL, 0);
   fclose(t);
+
+  char arq_detalhe[600];
+  snprintf(arq_detalhe, sizeof(arq_detalhe), "%s", argv[2]);
+  char *ponto = strrchr(arq_detalhe, '.');
+  if (ponto) *ponto = '\0';
+  strncat(arq_detalhe, "_detalhe.csv", sizeof(arq_detalhe) - strlen(arq_detalhe) - 1);
+  FILE *td = fopen(arq_detalhe, "w");
+  if (td) {
+    escrever_tabela(td, arq_comp != NULL, 1);
+    fclose(td);
+  }
 
   img = malloc((size_t)IW * IH * 3);
   if (!img) return 1;
@@ -639,25 +703,37 @@ int main(int argc, char **argv) {
   grafico_linhas(caminho, "serie1_escala_n", 0, "Série 1: texto ASCII, m = 32 fixo",
                  "Tamanho do texto n (bytes)");
   snprintf(caminho, sizeof(caminho), "%s/grafico_a_serie2_escala_m.png", dir);
-  grafico_linhas(caminho, "serie2_escala_m", 1, "Série 2: DNA, n = 2 MB fixo",
+  grafico_linhas(caminho, "serie2_media", 1,
+                 "Série 2: DNA, n = 2 MB fixo (média de 5 padrões)",
                  "Tamanho do padrão m (bytes)");
   snprintf(caminho, sizeof(caminho), "%s/grafico_a_serie3_patologicos.png", dir);
   grafico_barras(caminho, "serie3_pior_caso", "Casos patológicos (n = 200 kB, m = 64)");
+  snprintf(caminho, sizeof(caminho), "%s/grafico_a_serie4_pior_caso_escala_n.png", dir);
+  grafico_linhas(caminho, "serie4_pior_escala_n", 0,
+                 "Série 4: pior caso do BMH, m = 64 fixo",
+                 "Tamanho do texto n (bytes)");
+  snprintf(caminho, sizeof(caminho), "%s/grafico_a_serie5_pior_caso_escala_m.png", dir);
+  grafico_linhas(caminho, "serie5_pior_escala_m", 1,
+                 "Série 5: pior caso do BMH, n = 200 kB fixo",
+                 "Tamanho do padrão m (bytes)");
 
   if (arq_comp) { // extra: graficos de comparacoes de caracteres
-    carregar_comp(arq_comp);
     modo_comp = 1;
     snprintf(caminho, sizeof(caminho), "%s/grafico_extra_comparacoes_serie1.png", dir);
     grafico_linhas(caminho, "serie1_escala_n", 0,
                    "Comparações, Série 1: ASCII, m = 32 fixo",
                    "Tamanho do texto n (bytes)");
     snprintf(caminho, sizeof(caminho), "%s/grafico_extra_comparacoes_serie2.png", dir);
-    grafico_linhas(caminho, "serie2_escala_m", 1,
-                   "Comparações, Série 2: DNA, n = 2 MB fixo",
+    grafico_linhas(caminho, "serie2_media", 1,
+                   "Comparações, Série 2: DNA, n = 2 MB (média de 5 padrões)",
                    "Tamanho do padrão m (bytes)");
     snprintf(caminho, sizeof(caminho), "%s/grafico_extra_comparacoes_serie3.png", dir);
     grafico_barras(caminho, "serie3_pior_caso",
                    "Comparações, casos patológicos (m = 64)");
+    snprintf(caminho, sizeof(caminho), "%s/grafico_extra_comparacoes_serie5.png", dir);
+    grafico_linhas(caminho, "serie5_pior_escala_m", 1,
+                   "Comparações, Série 5: pior caso, n = 200 kB fixo",
+                   "Tamanho do padrão m (bytes)");
   }
   free(img);
   printf("Graficos PNG gerados em %s/ e tabela em %s\n", dir, argv[2]);

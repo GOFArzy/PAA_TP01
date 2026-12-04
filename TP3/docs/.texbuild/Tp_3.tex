@@ -369,7 +369,7 @@ Em \texttt{src/main.c}, ao executar o programa sem argumentos, exibe-se um menu 
     \item Buscar com Boyer-Moore (BM);
     \item Comparar BMH e BM (tempo, consistência dos índices e contagem de comparações);
     \item Busca guiada: pergunta o texto e o padrão e executa os dois algoritmos;
-    \item Usar um caso de teste pronto, escolhido de uma lista lida de \texttt{testes/manifesto.csv};
+    \item Usar um caso de teste pronto, escolhido em dois passos (primeiro o grupo e depois o caso) a partir da lista lida de \texttt{testes/manifesto.csv};
     \item[0.] Sair.
 \end{enumerate}
 
@@ -379,13 +379,15 @@ O programa também mantém estado do texto e do padrão carregados em memória, 
 
 \subsection{Casos de teste (textos e padrões)}
 
-Os casos de teste são gerados de forma determinística pelo programa em C \texttt{testes/gerar\_casos.c} (gerador pseudoaleatório \textit{splitmix64} com semente fixa \texttt{42}, o que torna os arquivos idênticos em qualquer plataforma; executado por \texttt{make casos}), produzindo os arquivos em \texttt{testes/textos/} e \texttt{testes/padroes/} e indexando todos os pares em \texttt{testes/manifesto.csv}. Foram projetadas quatro categorias complementares:
+Os casos de teste são gerados de forma determinística pelo programa em C \texttt{testes/gerar\_casos.c} (gerador pseudoaleatório \textit{splitmix64} com semente fixa \texttt{42}, o que torna os arquivos idênticos em qualquer plataforma; executado por \texttt{make casos}), produzindo os arquivos em \texttt{testes/textos/} e \texttt{testes/padroes/} e indexando todos os pares em \texttt{testes/manifesto.csv}. Foram projetados seis grupos complementares (59 pares de texto e padrão ao todo):
 
 \begin{enumerate}
     \item \textbf{Casos funcionais (validação):} texto em português (\texttt{func\_portugues.txt}, $332$ B) com padrão presente (\texttt{"algoritmo"}, 4 ocorrências) e ausente (\texttt{"quicksort"}, 0 ocorrências), além de teste de sobreposição (\texttt{"aba"} em \texttt{"ababababacabaababa"}, 7 ocorrências).
-    \item \textbf{Série 1 --- Escala do texto $n$ (ASCII, $|\Sigma| = 68$, $m = 32$ B fixo):} textos com $n \in \{100\,\text{kB}, 250\,\text{kB}, 500\,\text{kB}, 1\,\text{MB}, 2\,\text{MB}, 4\,\text{MB}\}$ e padrão de 32 bytes injetado em 5 posições.
-    \item \textbf{Série 2 --- Escala do padrão $m$ (DNA, $|\Sigma| = 4$, $n = 2\,\text{MB}$ fixo):} texto aleatório sobre o alfabeto \texttt{\{A, C, G, T\}} com padrões de comprimento $m \in \{4, 8, 16, 32, 64, 128, 256\}$ bytes.
+    \item \textbf{Série 1 --- Escala do texto $n$ (ASCII, $|\Sigma| = 68$, $m = 32$ B fixo):} 8 textos com $n$ de $1\,\text{MB}$ a $8\,\text{MB}$, em passos regulares de $1\,\text{MB}$, e padrão de 32 bytes injetado em 5 posições.
+    \item \textbf{Série 2 --- Escala do padrão $m$ (DNA, $|\Sigma| = 4$, $n = 2\,\text{MB}$ fixo):} texto aleatório sobre o alfabeto \texttt{\{A, C, G, T\}} e $m \in \{4, 8, 16, 32, 64, 128, 256\}$ bytes. Para cada $m$ são sorteados \textbf{5 padrões diferentes}, copiados de posições aleatórias do próprio texto (logo sempre ocorrem ao menos uma vez), e os resultados são \emph{promediados}. Isso evita que o conteúdo de um único padrão domine a curva, o que acontecia quando se usava um padrão por valor de $m$.
     \item \textbf{Série 3 --- Casos patológicos ($n = 200\,\text{kB}$, $m = 64$ B):} texto \texttt{"aaa..."} com padrão \texttt{"baaa..."} (pior caso $\Theta(n \cdot m)$ da heurística de mau caractere) e texto periódico \texttt{"abab..."} com padrão \texttt{"cabab...a"}.
+    \item \textbf{Série 4 --- Pior caso do BMH variando $n$ ($m = 64$ fixo):} texto $\text{a}^n$ com padrão $\text{b}\,\text{a}^{63}$ e $n \in \{50, 100, 200, 400, 800\}\,\text{kB}$, para observar o crescimento do tempo com $n$.
+    \item \textbf{Série 5 --- Pior caso do BMH variando $m$ ($n = 200\,\text{kB}$ fixo):} texto $\text{a}^{200000}$ com padrão $\text{b}\,\text{a}^{m-1}$ e $m \in \{8, 16, 32, 64, 128, 256\}$, para observar o fator $m$ de $\Theta(n \cdot m)$.
 \end{enumerate}
 
 Além dos arquivos de experimento, os testes unitários automatizados em \texttt{testes/teste\_bmh.c}, \texttt{testes/teste\_bm.c}, \texttt{testes/teste\_analise.c} e \texttt{testes/teste\_interface.c} (executados via \texttt{make test}) validam casos de borda, UTF-8, bytes nulos e 150 entradas aleatórias comparadas contra um oráculo de força bruta $\mathcal{O}(n \cdot m)$.
@@ -394,7 +396,7 @@ Além dos arquivos de experimento, os testes unitários automatizados em \texttt
 
 Conforme exigido na especificação, a medição de tempo isola exclusivamente a chamada da função de casamento exato (\texttt{bmh\_buscar} ou \texttt{bm\_buscar}), desconsiderando leitura de arquivo, alocação prévia de entrada e impressão dos resultados. Para garantir resolução de microssegundos mesmo em execuções muito rápidas, \texttt{obter\_tempo\_segundos} utiliza \texttt{QueryPerformanceCounter} no Windows e \texttt{clock\_gettime(CLOCK\_MONOTONIC)} no Linux.
 
-Em modo de \textit{benchmark} (\texttt{./tp3 --bench testes/manifesto.csv --alg ambos --reps 20}), cada caso é executado 20 vezes e o programa calcula a média aritmética em segundos e milissegundos, emitindo a saída em formato CSV pronto para geração do gráfico comparativo com duas curvas (BMH e BM). Os gráficos são produzidos pelo próprio projeto, também em C: o programa \texttt{testes/gerar\_grafico.c} (executado por \texttt{make grafico}) lê cinco execuções do \textit{benchmark}, calcula a mediana de cada caso e desenha os gráficos diretamente em arquivos PNG, com rasterizador, fonte bitmap embutida e codificador PNG próprios, sem bibliotecas externas.
+Em modo de \textit{benchmark} (\texttt{./tp3 --bench testes/manifesto.csv --alg ambos --reps 50}), cada caso é executado 50 vezes e o programa calcula a média aritmética em segundos e milissegundos, emitindo a saída em formato CSV pronto para geração do gráfico comparativo com duas curvas (BMH e BM). Os gráficos são produzidos pelo próprio projeto, também em C: o programa \texttt{testes/gerar\_grafico.c} (executado por \texttt{make grafico}) lê cinco execuções do \textit{benchmark}, calcula a mediana de cada caso e desenha os gráficos diretamente em arquivos PNG, com rasterizador, fonte bitmap embutida e codificador PNG próprios, sem bibliotecas externas.
 
 % =========================================================================
 % 4. TAREFA B — CIFRA DE DESLOCAMENTO
@@ -420,11 +422,11 @@ Esta seção mostra a execução real do programa. Todas as capturas foram feita
 
 \printfig{print_make_test.png}{0.95}{Compilação e execução de \texttt{make test}: as quatro suítes de testes unitários (BMH, BM, análise de comparações e interface) passam sem erros.}{fig:print_make_test}
 
-\paragraph{Menu e preparação da entrada.} Ao iniciar \texttt{./tp3} sem argumentos, a Figura~\ref{fig:print_menu} mostra o menu com o cabeçalho de estado (texto e padrão ainda não carregados) e uma dica do próximo passo. A opção 8 lista os 18 casos de teste prontos lidos de \texttt{testes/manifesto.csv} (Figura~\ref{fig:print_caso_pronto}). Também é possível usar arquivos próprios: a Figura~\ref{fig:print_padrao_digitado} mostra o texto carregado pela opção 1 e o padrão digitado pela opção 2, com o cabeçalho já atualizado e a mensagem de que tudo está pronto.
+\paragraph{Menu e preparação da entrada.} Ao iniciar \texttt{./tp3} sem argumentos, a Figura~\ref{fig:print_menu} mostra o menu com o cabeçalho de estado (texto e padrão ainda não carregados) e uma dica do próximo passo. A opção 8 pergunta primeiro o grupo de casos (6 grupos, 59 casos ao todo) e depois o caso lido de \texttt{testes/manifesto.csv} (Figura~\ref{fig:print_caso_pronto}). Também é possível usar arquivos próprios: a Figura~\ref{fig:print_padrao_digitado} mostra o texto carregado pela opção 1 e o padrão digitado pela opção 2, com o cabeçalho já atualizado e a mensagem de que tudo está pronto.
 
 \printfig{print_menu.png}{0.95}{Menu inicial do programa, com o estado ``não carregado'' do texto e do padrão e a dica do próximo passo.}{fig:print_menu}
 
-\printfig{print_caso_pronto.png}{0.7}{Opção 8: lista dos 18 casos de teste prontos, agrupados em funcional, série 1, série 2 e série 3, com o tamanho do texto e do padrão.}{fig:print_caso_pronto}
+\printfig{print_caso_pronto.png}{0.7}{Opção 8: lista dos grupos de casos de teste e, em seguida, dos casos da série 1, com o tamanho do texto e do padrão.}{fig:print_caso_pronto}
 
 \printfig{print_padrao_digitado.png}{0.55}{Carregamento do arquivo de texto (opção 1) e digitação do padrão ``algoritmo'' (opção 2). O cabeçalho passa a exibir os dois e orienta o próximo passo.}{fig:print_padrao_digitado}
 
@@ -452,41 +454,56 @@ Esta seção mostra a execução real do programa. Todas as capturas foram feita
 
 \printfig{print_bench_comp.png}{0.8}{Saída de \texttt{./tp3 --bench-comp}: comparações, janelas, comparações por byte e salto médio de cada caso (primeiras 20 linhas).}{fig:print_bench_comp}
 
-\paragraph{Geração dos casos e dos gráficos.} A Figura~\ref{fig:print_make_casos_grafico} mostra \texttt{make casos}, que gera os 18 pares de teste e o manifesto, e \texttt{make grafico}, que executa o \textit{benchmark} cinco vezes, a análise de comparações e o gerador de gráficos em C. Os resultados estão nas Figuras~\ref{fig:serie1}, \ref{fig:serie2} e~\ref{fig:serie3} (tempos) e~\ref{fig:comp1}, \ref{fig:comp2} e~\ref{fig:comp3} (comparações).
+\paragraph{Geração dos casos e dos gráficos.} A Figura~\ref{fig:print_make_casos_grafico} mostra \texttt{make casos}, que gera os 59 pares de teste e o manifesto, e \texttt{make grafico}, que executa o \textit{benchmark} cinco vezes, a análise de comparações e o gerador de gráficos em C. Os resultados estão nas Figuras~\ref{fig:serie1}, \ref{fig:serie2}, \ref{fig:serie3}, \ref{fig:serie4} e~\ref{fig:serie5} (tempos) e nas Figuras~\ref{fig:comp1}, \ref{fig:comp2}, \ref{fig:comp3} e~\ref{fig:comp5} (comparações).
 
 \printfig{print_make_casos_grafico.png}{0.98}{\texttt{make casos} e \texttt{make grafico}: geração dos casos de teste, cinco execuções do \textit{benchmark} e criação dos gráficos PNG.}{fig:print_make_casos_grafico}
 
 \subsection{Gráfico e discussão (A)}
 
-A Tabela~\ref{tab:resultados_a} reúne os tamanhos de texto ($n$) e padrão ($m$) utilizados no experimento e os tempos de BMH e BM. Cada valor é a \textbf{mediana de 5 execuções} do \texttt{./tp3 --bench}, e cada execução já é a média de 50 repetições da chamada de busca, compilado com \texttt{gcc -O2}. A mediana foi usada para reduzir o ruído do sistema operacional, já que os tempos vão de centésimos a dezenas de milissegundos. Só a função de casamento é cronometrada; leitura de arquivo e impressão ficam de fora.
+A Tabela~\ref{tab:resultados_a} reúne os tamanhos de texto ($n$) e padrão ($m$) utilizados no experimento e os tempos de BMH e BM. Cada valor é a \textbf{mediana de 5 execuções} do \texttt{./tp3 --bench}, e cada execução já é a média de 50 repetições da chamada de busca, compilado com \texttt{gcc -O2}. A mediana foi usada para reduzir o ruído do sistema operacional, já que os tempos vão de centésimos a dezenas de milissegundos. Só a função de casamento é cronometrada; leitura de arquivo e impressão ficam de fora. Na série 2, cada linha é a \textbf{média de 5 padrões} sorteados para aquele $m$ (a coluna de ocorrências traz a média arredondada). O detalhe por padrão fica no arquivo \texttt{testes/resultados\_bench\_detalhe.csv}. Os gráficos correspondentes são as Figuras~\ref{fig:serie1} a~\ref{fig:serie5}.
 
 \begin{table}[htbp]
     \centering
     \caption{Tempos de execução na Tarefa A (mediana de 5 execuções de 50 repetições, \texttt{gcc -O2}).}
     \label{tab:resultados_a}
-    \small
-    \setlength{\tabcolsep}{3.5pt}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
     \begin{tabular}{|l|l|r|r|r|r|r|}
         \hline
         \textbf{Série} & \textbf{Caso} & \textbf{$n$ (bytes)} & \textbf{$m$ (bytes)} & \textbf{Ocorr.} & \textbf{BMH (ms)} & \textbf{BM (ms)} \\
         \hline
-        Série 1 (ASCII) & \texttt{ascii\_n\_100k} & 100.000 & 32 & 5 & 0,0358 & 0,0478 \\
-        Série 1 (ASCII) & \texttt{ascii\_n\_250k} & 250.000 & 32 & 5 & 0,0922 & 0,1328 \\
-        Série 1 (ASCII) & \texttt{ascii\_n\_500k} & 500.000 & 32 & 5 & 0,1984 & 0,2723 \\
-        Série 1 (ASCII) & \texttt{ascii\_n\_1m} & 1.000.000 & 32 & 5 & 0,4166 & 0,5386 \\
-        Série 1 (ASCII) & \texttt{ascii\_n\_2m} & 2.000.000 & 32 & 5 & 0,6842 & 0,8771 \\
-        Série 1 (ASCII) & \texttt{ascii\_n\_4m} & 4.000.000 & 32 & 5 & 1,5136 & 2,1059 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_1m} & 1.000.000 & 32 & 5 & 0,3422 & 0,5342 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_2m} & 2.000.000 & 32 & 5 & 0,7218 & 0,8963 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_3m} & 3.000.000 & 32 & 5 & 1,0099 & 1,3734 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_4m} & 4.000.000 & 32 & 5 & 1,6396 & 2,3931 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_5m} & 5.000.000 & 32 & 5 & 1,8771 & 2,9197 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_6m} & 6.000.000 & 32 & 5 & 2,7835 & 3,1515 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_7m} & 7.000.000 & 32 & 5 & 3,1392 & 3,8891 \\
+        Série 1 (ASCII) & \texttt{ascii\_n\_8m} & 8.000.000 & 32 & 5 & 3,4180 & 4,3452 \\
         \hline
-        Série 2 (DNA) & \texttt{dna\_m\_4} & 2.000.000 & 4 & 7.674 & 19,7225 & 13,9890 \\
-        Série 2 (DNA) & \texttt{dna\_m\_8} & 2.000.000 & 8 & 35 & 9,7657 & 8,7324 \\
-        Série 2 (DNA) & \texttt{dna\_m\_16} & 2.000.000 & 16 & 4 & 12,8880 & 8,7825 \\
-        Série 2 (DNA) & \texttt{dna\_m\_32} & 2.000.000 & 32 & 4 & 10,2595 & 8,1029 \\
-        Série 2 (DNA) & \texttt{dna\_m\_64} & 2.000.000 & 64 & 4 & 6,3092 & 4,5785 \\
-        Série 2 (DNA) & \texttt{dna\_m\_128} & 2.000.000 & 128 & 4 & 10,3449 & 6,4006 \\
-        Série 2 (DNA) & \texttt{dna\_m\_256} & 2.000.000 & 256 & 4 & 9,2256 & 3,2050 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_4\_media} & 2.000.000 & 4 & 7.790 & 11,3407 & 12,3883 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_8\_media} & 2.000.000 & 8 & 29 & 7,0478 & 8,8172 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_16\_media} & 2.000.000 & 16 & 1 & 10,1223 & 9,5994 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_32\_media} & 2.000.000 & 32 & 1 & 9,7539 & 7,3664 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_64\_media} & 2.000.000 & 64 & 1 & 9,3944 & 7,0195 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_128\_media} & 2.000.000 & 128 & 1 & 9,2581 & 5,5176 \\
+        Série 2 (DNA, média) & \texttt{dna\_m\_256\_media} & 2.000.000 & 256 & 1 & 8,2103 & 3,5888 \\
         \hline
-        Série 3 (Pior) & \texttt{pior\_caso\_aaa\_baaa} & 200.000 & 64 & 0 & 16,1761 & 0,1803 \\
-        Série 3 (Per.) & \texttt{periodico\_ab} & 200.000 & 64 & 0 & 9,3720 & 0,1869 \\
+        Série 3 (patológico) & \texttt{pior\_caso\_aaa\_baaa} & 200.000 & 64 & 0 & 11,0910 & 0,2619 \\
+        Série 3 (patológico) & \texttt{periodico\_ab} & 200.000 & 64 & 0 & 5,1141 & 0,2601 \\
+        \hline
+        Série 4 (pior caso) & \texttt{pior\_n\_50k} & 50.000 & 64 & 0 & 2,7709 & 0,0643 \\
+        Série 4 (pior caso) & \texttt{pior\_n\_100k} & 100.000 & 64 & 0 & 5,6676 & 0,1257 \\
+        Série 4 (pior caso) & \texttt{pior\_n\_200k} & 200.000 & 64 & 0 & 11,6120 & 0,3659 \\
+        Série 4 (pior caso) & \texttt{pior\_n\_400k} & 400.000 & 64 & 0 & 23,7611 & 0,5072 \\
+        Série 4 (pior caso) & \texttt{pior\_n\_800k} & 800.000 & 64 & 0 & 43,4972 & 1,0068 \\
+        \hline
+        Série 5 (pior caso) & \texttt{pior\_m\_8} & 200.000 & 8 & 0 & 1,6914 & 0,3458 \\
+        Série 5 (pior caso) & \texttt{pior\_m\_16} & 200.000 & 16 & 0 & 3,0784 & 0,2997 \\
+        Série 5 (pior caso) & \texttt{pior\_m\_32} & 200.000 & 32 & 0 & 5,7999 & 0,2797 \\
+        Série 5 (pior caso) & \texttt{pior\_m\_64} & 200.000 & 64 & 0 & 10,8375 & 0,3272 \\
+        Série 5 (pior caso) & \texttt{pior\_m\_128} & 200.000 & 128 & 0 & 24,2959 & 0,3077 \\
+        Série 5 (pior caso) & \texttt{pior\_m\_256} & 200.000 & 256 & 0 & 46,7452 & 0,2850 \\
         \hline
     \end{tabular}
 \end{table}
@@ -494,14 +511,14 @@ A Tabela~\ref{tab:resultados_a} reúne os tamanhos de texto ($n$) e padrão ($m$
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{grafico_a_serie1_escala_n.png}
-    \caption{Série 1: tempo de BMH e BM variando $n$ (ASCII, $m = 32$).}
+    \caption{Série 1: tempo de BMH e BM variando $n$ de 1 MB a 8 MB (ASCII, $m = 32$).}
     \label{fig:serie1}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{grafico_a_serie2_escala_m.png}
-    \caption{Série 2: tempo de BMH e BM variando $m$ (DNA, $n = 2$ MB).}
+    \caption{Série 2: tempo de BMH e BM variando $m$ (DNA, $n = 2$ MB). Cada ponto é a média de 5 padrões e as barras verticais vão do mínimo ao máximo entre eles.}
     \label{fig:serie2}
 \end{figure}
 
@@ -512,13 +529,26 @@ A Tabela~\ref{tab:resultados_a} reúne os tamanhos de texto ($n$) e padrão ($m$
     \label{fig:serie3}
 \end{figure}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{grafico_a_serie4_pior_caso_escala_n.png}
+    \caption{Série 4: pior caso do BMH variando $n$ (texto $\text{a}^n$, padrão $\text{b}\,\text{a}^{63}$, $m = 64$).}
+    \label{fig:serie4}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{grafico_a_serie5_pior_caso_escala_m.png}
+    \caption{Série 5: pior caso do BMH variando $m$ ($n = 200$ kB). O eixo horizontal está em escala logarítmica (base 2), o que faz o crescimento linear em $m$ parecer curvo.}
+    \label{fig:serie5}
+\end{figure}
 
 \subsubsection*{Discussão dos resultados}
 
 \begin{itemize}
-    \item \textbf{Crescimento linear em $n$ (Figura~\ref{fig:serie1}):} com alfabeto amplo ($|\Sigma| = 68$) e $m = 32$ fixo, as duas curvas crescem aproximadamente em linha reta com $n$, como esperado para o caso médio $\mathcal{O}(n)$ de ambos. O BMH é consistentemente mais rápido, cerca de $1{,}5$ ms contra $2{,}1$ ms do BM em 4 MB (o BM leva em torno de $40\%$ a mais). Isso não é um defeito do BM: o gráfico de comparações (Figura~\ref{fig:comp1}) mostra que os dois fazem o mesmo número de comparações, e o custo extra vem de montar a tabela do bom sufixo e de consultar duas tabelas por falha. Com alfabeto largo, a heurística do mau caractere já produz saltos próximos de $m$, e o bom sufixo pouco contribui.
-    \item \textbf{Efeito do alfabeto pequeno e de $m$ (Figura~\ref{fig:serie2}):} com DNA ($|\Sigma| = 4$) os saltos do mau caractere ficam curtos e os tempos sobem para a casa de vários milissegundos, da ordem de $10$ vezes os do texto ASCII de mesmo tamanho ($n = 2$ MB). Nesse regime o bom sufixo ajuda: nesta execução o BM foi mais rápido que o BMH em todos os valores de $m$, e a vantagem cresce com $m$, chegando a cerca de $3{,}2$ ms contra $9{,}2$ ms em $m = 256$ (aproximadamente $3\times$), o que acompanha a razão de comparações da Figura~\ref{fig:comp2} ($0{,}136$ contra $0{,}434$ por byte). Para $m$ pequeno a diferença é menor e menos confiável: em $m = 8$ os dois fazem exatamente o mesmo número de comparações e a diferença de tempo é pequena, e o ponto $m = 4$ do BMH é o mais sensível a ruído (em duas execuções completas do \textit{benchmark} ele variou entre cerca de $12$ e $20$ ms). As curvas não são monótonas em $m$ porque os padrões são prefixos de um mesmo bloco aleatório, e a estrutura interna de cada prefixo e o número de ocorrências ($7\,674$ para $m = 4$, $35$ para $m = 8$ e apenas $4$ para $m \geq 16$) influenciam os saltos; o gráfico de comparações, que é determinístico, tem o mesmo formato. Por isso essa série não deve ser lida como uma tendência suave em $m$.
-    \item \textbf{Casos patológicos (Figura~\ref{fig:serie3}):} é onde a diferença teórica aparece. No texto $\text{a}^n$ com padrão $\text{b}\,\text{a}^{63}$, o BMH gasta cerca de $16{,}2$ ms, pois \texttt{shift['a'] = 1} limita todo salto a 1 byte e cada janela custa $m$ comparações, ou seja, $\Theta(n \cdot m)$. O BM gasta cerca de $0{,}18$ ms, aproximadamente $90$ vezes menos, porque, embora cada tentativa case $63$ caracteres antes de falhar no \texttt{b}, o sufixo $\text{a}^{63}$ já casado não reaparece no interior do padrão, então o bom sufixo autoriza salto de $m = 64$ e cada byte do texto é inspecionado $\mathcal{O}(1)$ vezes em média. No texto periódico \texttt{abab...} o resultado é análogo (cerca de $9{,}4$ ms contra $0{,}19$ ms, aproximadamente $50$ vezes). Como esses padrões \emph{não ocorrem} no texto, o BM fica na faixa linear $\mathcal{O}(n + m)$ prevista pela teoria, enquanto o BMH sofre o pior caso $\Theta(n \cdot m)$.
+    \item \textbf{Crescimento linear em $n$ (Figura~\ref{fig:serie1}):} com alfabeto amplo ($|\Sigma| = 68$) e $m = 32$ fixo, as duas curvas crescem aproximadamente em linha reta com $n$, como esperado para o caso médio $\mathcal{O}(n)$ de ambos: o BMH vai de $0{,}34$ ms em 1 MB a $3{,}42$ ms em 8 MB, e o BM de $0{,}53$ ms a $4{,}35$ ms. As curvas não são retas perfeitas (há pequenos degraus, por exemplo entre 3 MB e 4 MB), o que atribuímos a efeitos de \textit{cache} e a ruído do sistema, e não a uma mudança de complexidade. O BMH é mais rápido em todos os tamanhos, entre $13\%$ e $56\%$ (em média cerca de $35\%$). Isso não vem do número de comparações: a Figura~\ref{fig:comp1} mostra que os dois fazem exatamente o mesmo número delas. O custo extra do BM vem de montar a tabela do bom sufixo e de consultar duas tabelas por falha. Com alfabeto largo a heurística do mau caractere já produz saltos próximos de $m$, e o bom sufixo pouco contribui.
+    \item \textbf{Efeito do alfabeto pequeno e de $m$ (Figura~\ref{fig:serie2}):} com DNA ($|\Sigma| = 4$) os saltos do mau caractere ficam curtos e os tempos sobem para a casa de vários milissegundos, da ordem de $10$ vezes os do texto ASCII de mesmo tamanho ($n = 2$ MB, $0{,}72$ ms para o BMH). Com a média de 5 padrões por $m$ aparece a tendência esperada: o BMH fica praticamente estável, entre $8$ e $10$ ms para $m \geq 16$, enquanto o BM cai de $9{,}60$ ms em $m = 16$ para $3{,}59$ ms em $m = 256$, pois o bom sufixo permite saltos cada vez maiores quando o padrão é longo. Em $m = 256$ o BM é cerca de $2{,}3$ vezes mais rápido ($3{,}59$ contra $8{,}21$ ms). Para $m$ pequeno ($4$ e $8$) o BM é mais lento que o BMH ($12{,}39$ contra $11{,}34$ ms e $8{,}82$ contra $7{,}05$ ms), pois há pouco sufixo a aproveitar e sobra o custo da tabela extra. As barras da figura mostram que, para um mesmo $m$, o tempo varia bastante entre padrões diferentes (por exemplo, o BMH em $m = 256$ vai de cerca de $5$ a $13$ ms). Isso confirma que o conteúdo do padrão pesa tanto quanto seu tamanho e justifica o uso da média.
+    \item \textbf{Casos patológicos (Figuras~\ref{fig:serie3}, \ref{fig:serie4} e~\ref{fig:serie5}):} é onde a diferença teórica aparece com mais força. No texto $\text{a}^n$ com padrão $\text{b}\,\text{a}^{63}$ ($n = 200$ kB), o BMH gasta $11{,}09$ ms, pois \texttt{shift['a'] = 1} limita todo salto a 1 byte e cada janela custa $m$ comparações, ou seja, $\Theta(n \cdot m)$. O BM gasta $0{,}26$ ms, cerca de $42$ vezes menos, porque, embora cada tentativa case $63$ caracteres antes de falhar no \texttt{b}, o sufixo $\text{a}^{63}$ já casado não reaparece no interior do padrão, então o bom sufixo autoriza salto de $m = 64$ e cada byte do texto é inspecionado $\mathcal{O}(1)$ vezes em média. No texto periódico \texttt{abab...} o resultado é análogo ($5{,}11$ ms contra $0{,}26$ ms). A Figura~\ref{fig:serie4} mostra que o tempo do BMH cresce linearmente com $n$ para $m$ fixo ($2{,}77$ ms em 50 kB e $43{,}50$ ms em 800 kB, uma razão de cerca de $16$ para um aumento de $16$ vezes em $n$), e o do BM também, mas com inclinação muito menor ($1{,}01$ ms em 800 kB). A Figura~\ref{fig:serie5} mostra o fator $m$: com $n$ fixo, o tempo do BMH cresce de $1{,}69$ ms ($m = 8$) para $46{,}75$ ms ($m = 256$), isto é, aproximadamente em proporção a $m$, enquanto o do BM permanece entre $0{,}28$ e $0{,}35$ ms, sem depender de $m$. Como esses padrões \emph{não ocorrem} no texto, o BM fica na faixa linear $\mathcal{O}(n + m)$ prevista pela teoria, enquanto o BMH sofre o pior caso $\Theta(n \cdot m)$.
 \end{itemize}
 
 Em resumo, os resultados concordam com as complexidades conhecidas: ambos têm comportamento linear (sublinear em comparações) no caso médio, o BMH é mais simples e basta quando o alfabeto é amplo, e o BM, mais caro de pré-processar, compensa em alfabetos pequenos, padrões longos e entradas repetitivas, onde mantém garantia de tempo linear quando não há ocorrências.
@@ -533,7 +563,7 @@ Os tempos da seção anterior dependem da máquina, do compilador e do ruído de
 
 \begin{table}[htbp]
     \centering
-    \caption{Comparações de caracteres por byte do texto e salto médio (valores determinísticos).}
+    \caption{Comparações de caracteres por byte do texto e salto médio (valores determinísticos; na série 2, média dos 5 padrões de cada $m$).}
     \label{tab:comparacoes}
     \footnotesize
     \setlength{\tabcolsep}{2pt}
@@ -541,19 +571,26 @@ Os tempos da seção anterior dependem da máquina, do compilador e do ruído de
         \hline
         \textbf{Série} & \textbf{Caso} & \textbf{$n$} & \textbf{$m$} & \textbf{Comp./B BMH} & \textbf{Comp./B BM} & \textbf{Salto BMH} & \textbf{Salto BM} \\
         \hline
-        Série 1 & \texttt{ascii\_n\_100k} & 100.000 & 32 & 0,037 & 0,037 & 28,3 & 28,3 \\
-        Série 1 & \texttt{ascii\_n\_4m} & 4.000.000 & 32 & 0,036 & 0,036 & 28,2 & 28,2 \\
+        Série 1 & \texttt{ascii\_n\_1m} & 1.000.000 & 32 & 0,0360 & 0,0360 & 28,3 & 28,3 \\
+        Série 1 & \texttt{ascii\_n\_8m} & 8.000.000 & 32 & 0,0359 & 0,0359 & 28,2 & 28,2 \\
         \hline
-        Série 2 & \texttt{dna\_m\_4} & 2.000.000 & 4 & 0,507 & 0,426 & 2,8 & 3,2 \\
-        Série 2 & \texttt{dna\_m\_8} & 2.000.000 & 8 & 0,283 & 0,283 & 5,0 & 5,0 \\
-        Série 2 & \texttt{dna\_m\_16} & 2.000.000 & 16 & 0,564 & 0,365 & 2,5 & 3,8 \\
-        Série 2 & \texttt{dna\_m\_32} & 2.000.000 & 32 & 0,435 & 0,329 & 3,2 & 4,3 \\
-        Série 2 & \texttt{dna\_m\_64} & 2.000.000 & 64 & 0,298 & 0,198 & 4,7 & 7,1 \\
-        Série 2 & \texttt{dna\_m\_128} & 2.000.000 & 128 & 0,471 & 0,265 & 3,0 & 5,3 \\
-        Série 2 & \texttt{dna\_m\_256} & 2.000.000 & 256 & 0,434 & 0,136 & 3,2 & 10,4 \\
+        Série 2 & \texttt{dna\_m\_4} & 2.000.000 & 4 & 0,487 & 0,438 & 2,9 & 3,2 \\
+        Série 2 & \texttt{dna\_m\_8} & 2.000.000 & 8 & 0,321 & 0,315 & 4,5 & 4,6 \\
+        Série 2 & \texttt{dna\_m\_16} & 2.000.000 & 16 & 0,441 & 0,341 & 3,4 & 4,3 \\
+        Série 2 & \texttt{dna\_m\_32} & 2.000.000 & 32 & 0,395 & 0,244 & 3,8 & 5,8 \\
+        Série 2 & \texttt{dna\_m\_64} & 2.000.000 & 64 & 0,384 & 0,217 & 4,2 & 7,5 \\
+        Série 2 & \texttt{dna\_m\_128} & 2.000.000 & 128 & 0,372 & 0,181 & 4,1 & 8,0 \\
+        Série 2 & \texttt{dna\_m\_256} & 2.000.000 & 256 & 0,391 & 0,138 & 4,0 & 10,7 \\
         \hline
         Série 3 & \texttt{pior\_caso\_aaa\_baaa} & 200.000 & 64 & 63,980 & 1,000 & 1,0 & 64,0 \\
         Série 3 & \texttt{periodico\_ab} & 200.000 & 64 & 31,990 & 1,000 & 2,0 & 64,0 \\
+        \hline
+        Série 5 & \texttt{pior\_m\_8} & 200.000 & 8 & 8,000 & 1,000 & 1,0 & 8,0 \\
+        Série 5 & \texttt{pior\_m\_16} & 200.000 & 16 & 16,000 & 1,000 & 1,0 & 16,0 \\
+        Série 5 & \texttt{pior\_m\_32} & 200.000 & 32 & 31,995 & 1,000 & 1,0 & 32,0 \\
+        Série 5 & \texttt{pior\_m\_64} & 200.000 & 64 & 63,980 & 1,000 & 1,0 & 64,0 \\
+        Série 5 & \texttt{pior\_m\_128} & 200.000 & 128 & 127,919 & 1,000 & 1,0 & 128,0 \\
+        Série 5 & \texttt{pior\_m\_256} & 200.000 & 256 & 255,674 & 1,000 & 1,0 & 255,8 \\
         \hline
     \end{tabular}
 \end{table}
@@ -568,7 +605,7 @@ Os tempos da seção anterior dependem da máquina, do compilador e do ruído de
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{grafico_extra_comparacoes_serie2.png}
-    \caption{Comparações por byte do texto na Série 2 (DNA, $n = 2$ MB).}
+    \caption{Comparações por byte do texto na Série 2 (DNA, $n = 2$ MB), média de 5 padrões por $m$, com barras de mínimo e máximo.}
     \label{fig:comp2}
 \end{figure}
 
@@ -579,11 +616,18 @@ Os tempos da seção anterior dependem da máquina, do compilador e do ruído de
     \label{fig:comp3}
 \end{figure}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{grafico_extra_comparacoes_serie5.png}
+    \caption{Comparações por byte do texto no pior caso variando $m$ (Série 5, $n = 200$ kB). O BMH acompanha $m$, e o BM permanece em 1 comparação por byte. Eixo horizontal em escala logarítmica.}
+    \label{fig:comp5}
+\end{figure}
+
 \paragraph{Discussão.}
 \begin{itemize}
-    \item \textbf{Série 1 (ASCII):} BMH e BM fazem \emph{exatamente} o mesmo número de comparações, cerca de $0{,}036$ por byte, com salto médio próximo de $28$ para $m = 32$. Ou seja, os dois inspecionam menos de $4\%$ dos bytes do texto (comportamento sublinear em comparações) e o custo cresce linearmente em $n$, em acordo com o caso médio $\mathcal{O}(n)$. Como as comparações são iguais, a vantagem de tempo do BMH (Figura~\ref{fig:serie1}) não vem do algoritmo e sim do custo fixo e por janela do BM: construção da tabela do bom sufixo e consulta a duas tabelas por falha. Com alfabeto amplo, o bom sufixo quase nunca propõe um salto maior que o do mau caractere.
-    \item \textbf{Série 2 (DNA):} com alfabeto de 4 símbolos os dois fazem muito mais comparações por byte ($0{,}14$ a $0{,}56$) e o salto médio cai para $2{,}5$ a $5$ no BMH. Aqui o bom sufixo compensa: o BM faz menos ou igual número de comparações em todos os casos, e a economia cresce com $m$ (Figura~\ref{fig:comp2}), chegando a $0{,}136$ contra $0{,}434$ comparações por byte em $m = 256$ (cerca de $69\%$ a menos), com salto médio de $10{,}4$ contra $3{,}2$. Isso explica por que o BM também foi mais rápido nessa faixa na medição de tempo (Figura~\ref{fig:serie2}). Em $m = 8$ os dois coincidem em comparações para esse padrão específico.
-    \item \textbf{Casos patológicos (Figura~\ref{fig:comp3}):} é onde a teoria aparece com mais clareza. O BMH chega a $63{,}98$ comparações por byte em $\text{a}^n$ contra $\text{b}\,\text{a}^{63}$, ou seja, quase $m$ por byte, exatamente o comportamento $\Theta(n \cdot m)$ com salto médio $1$. O BM mantém $1{,}00$ comparação por byte (salto médio $\approx 64 = m$), isto é, custo linear $\mathcal{O}(n)$. No texto periódico a razão é análoga ($31{,}99$ contra $0{,}9997$). A razão de comparações ($\approx 64\times$ no pior caso e $\approx 32\times$ no periódico) é da mesma ordem das razões de tempo da Figura~\ref{fig:serie3} ($\approx 90\times$ e $\approx 50\times$). A diferença exata entre as duas razões depende do custo por janela e de efeitos de hardware (\textit{cache}, predição de desvios), que não foram investigados; o que as duas figuras mostram em conjunto é que o pior caso do BMH vem do número de comparações.
+    \item \textbf{Série 1 (ASCII):} BMH e BM fazem \emph{exatamente} o mesmo número de comparações, cerca de $0{,}036$ por byte, com salto médio próximo de $28$ para $m = 32$ (Figura~\ref{fig:comp1}). Ou seja, os dois inspecionam menos de $4\%$ dos bytes do texto (comportamento sublinear em comparações) e o custo cresce linearmente em $n$, em acordo com o caso médio $\mathcal{O}(n)$. Como as comparações são iguais, a vantagem de tempo do BMH (Figura~\ref{fig:serie1}) não vem do algoritmo e sim do custo fixo e por janela do BM: construção da tabela do bom sufixo e consulta a duas tabelas por falha. Com alfabeto amplo, o bom sufixo quase nunca propõe um salto maior que o do mau caractere.
+    \item \textbf{Série 2 (DNA):} com alfabeto de 4 símbolos os dois fazem muito mais comparações por byte ($0{,}14$ a $0{,}49$) e o salto médio do BMH fica entre $2{,}9$ e $4{,}5$ (Figura~\ref{fig:comp2}). O BMH permanece praticamente estável entre $0{,}37$ e $0{,}44$ comparações por byte para $m \geq 16$, enquanto o BM cai de $0{,}341$ ($m = 16$) para $0{,}138$ ($m = 256$), com salto médio de $4{,}3$ a $10{,}7$. Em $m = 256$ isso representa cerca de $65\%$ menos comparações ($0{,}138$ contra $0{,}391$), o que explica a vantagem de tempo do BM nessa faixa (Figura~\ref{fig:serie2}); a razão de tempo ($\approx 2{,}3\times$) é menor que a de comparações ($\approx 2{,}8\times$) porque o BM tem custo maior por janela. Em $m = 4$ e $m = 8$ os dois são muito próximos. As barras mostram que, para o mesmo $m$, o número de comparações varia entre padrões, em especial no BMH.
+    \item \textbf{Casos patológicos (Figuras~\ref{fig:comp3} e~\ref{fig:comp5}):} é onde a teoria aparece com mais clareza. O BMH chega a $63{,}98$ comparações por byte em $\text{a}^n$ contra $\text{b}\,\text{a}^{63}$, ou seja, quase $m$ por byte, exatamente o comportamento $\Theta(n \cdot m)$ com salto médio $1$. O BM mantém $1{,}00$ comparação por byte (salto médio $\approx 64 = m$), isto é, custo linear $\mathcal{O}(n)$. No texto periódico a razão é análoga ($31{,}99$ contra $0{,}9997$). A Figura~\ref{fig:comp5} generaliza isso: variando $m$ de 8 a 256, o BMH faz aproximadamente $m$ comparações por byte ($8{,}0$, $16{,}0$, $32{,}0$, $64{,}0$, $127{,}9$ e $255{,}7$), enquanto o BM fica em $1{,}00$ para todo $m$. A razão de comparações ($\approx 64\times$ no pior caso e $\approx 32\times$ no periódico) é da mesma ordem das razões de tempo da Figura~\ref{fig:serie3} ($\approx 42\times$ e $\approx 20\times$); as razões de tempo são um pouco menores porque o BM paga mais por janela. O mesmo ocorre na Figura~\ref{fig:serie5}, onde a razão de tempo cresce com $m$ (de cerca de $5\times$ em $m = 8$ a cerca de $164\times$ em $m = 256$), sempre abaixo da razão de comparações.
 \end{itemize}
 
 Em conjunto, a análise mostra que a diferença de desempenho entre os dois algoritmos é, essencialmente, uma diferença no \emph{número de comparações evitadas} pelo bom sufixo: nula em textos naturais de alfabeto grande, significativa em alfabetos pequenos e decisiva em entradas repetitivas.
@@ -600,10 +644,10 @@ Além dos requisitos obrigatórios da Tarefa A, foram implementados os seguintes
 \begin{itemize}
     \item \textbf{Análise de comparações de caracteres:} módulo \texttt{analise.c}, com cópias instrumentadas do BMH e do BM que contam comparações, janelas testadas e salto médio sem interferir nos algoritmos cronometrados. Está integrado à opção 6 do menu, ao comando \texttt{--bench-comp} e aos gráficos (\texttt{make analise} e \texttt{make grafico}), e é validado por testes unitários (Seção~\ref{sec:resultados}, subseção de análise de comparações).
     \item \textbf{Comparação lado a lado com verificação de consistência:} a opção 6 do menu executa BMH e BM sobre a mesma entrada, mostra os dois tempos e confirma que os dois algoritmos retornam exatamente os mesmos índices, o que serve também como teste de corretude em qualquer entrada do usuário.
-    \item \textbf{Menu guiado e intuitivo:} o cabeçalho mostra o texto e o padrão carregados e sugere o próximo passo; a opção 8 lista os 18 casos de teste prontos (lidos de \texttt{testes/manifesto.csv}) e carrega texto e padrão com um único número; a opção 7 conduz a busca em três passos; todas as perguntas de caminho aceitam Enter para cancelar, e os erros são explicados sem encerrar o programa.
+    \item \textbf{Menu guiado e intuitivo:} o cabeçalho mostra o texto e o padrão carregados e sugere o próximo passo; a opção 8 pergunta o grupo (funcional, séries 1 a 5) e depois o caso, a partir da lista lida de \texttt{testes/manifesto.csv}, e carrega texto e padrão; a opção 7 conduz a busca em três passos; todas as perguntas de caminho aceitam Enter para cancelar, e os erros são explicados sem encerrar o programa.
     \item \textbf{Modo de linha de comando e \textit{benchmark} em lote:} \texttt{--texto}, \texttt{--padrao}, \texttt{--padrao-arq}, \texttt{--alg}, \texttt{--reps}, \texttt{--max-exibir} e \texttt{--csv} permitem usar o programa em \textit{scripts}; \texttt{--bench} executa toda a bateria do manifesto com repetições e média de tempo, emitindo CSV.
     \item \textbf{Ferramentas de apoio também em C:} \texttt{testes/gerar\_casos.c} gera de forma reprodutível (semente fixa, gerador \textit{splitmix64}) todos os textos, padrões e o manifesto, e \texttt{testes/gerar\_grafico.c} produz os gráficos diretamente em PNG a partir de cinco execuções do \textit{benchmark}, usando a mediana, sem bibliotecas externas. Ambas são acionadas por \texttt{make casos} e \texttt{make grafico}.
-    \item \textbf{Casos patológicos e séries por alfabeto:} além do experimento principal, foram incluídas séries com alfabeto pequeno (DNA) e entradas repetitivas, que expõem na prática a diferença entre as complexidades de pior caso do BMH e do BM.
+    \item \textbf{Casos patológicos e séries por alfabeto:} além do experimento principal, foram incluídas séries com alfabeto pequeno (DNA, com média de 5 padrões por valor de $m$) e duas séries de pior caso, variando $n$ e variando $m$, que expõem na prática a diferença entre as complexidades de pior caso do BMH e do BM.
     \item \textbf{Suíte de testes automatizados:} \texttt{make test} executa os testes unitários do BMH, do BM e da interface, incluindo casos de borda, UTF-8, bytes nulos, ocorrências sobrepostas e 150 entradas aleatórias comparadas com um oráculo de força bruta $\mathcal{O}(n \cdot m)$.
     \item \textbf{\textit{Makefile} multiplataforma:} funciona em Linux e Windows (MinGW) e habilita o BM automaticamente quando \texttt{src/algoritmos/bm.c} está presente.
 \end{itemize}
@@ -613,7 +657,7 @@ Além dos requisitos obrigatórios da Tarefa A, foram implementados os seguintes
 % =========================================================================
 \section{Conclusão}
 
-O desenvolvimento da Tarefa A do Trabalho Prático 3 permitiu aplicar na prática conceitos de processamento de cadeias em C. A implementação do algoritmo Boyer-Moore-Horspool demonstrou como uma heurística baseada apenas no último caractere da janela alcança desempenho linear com constante reduzida para textos naturais e alfabetos amplos, ao mesmo tempo em que os testes em DNA e em cadeias repetitivas evidenciaram suas limitações assintóticas no pior caso ($\Theta(n \cdot m)$). A implementação do Boyer-Moore completo, com as heurísticas do mau caractere e do bom sufixo, mostrou o outro lado do compromisso: o pré-processamento é mais elaborado, mas o algoritmo se mantém linear nos casos patológicos que degradam o BMH (cerca de $42$ vezes mais rápido em $\text{a}^n$ contra $\text{b}\,\text{a}^{m-1}$) e é mais rápido em alfabetos pequenos com padrões longos. Em textos de alfabeto amplo e padrão curto, a diferença entre os dois é pequena e o BMH, por ser mais simples, é suficiente.
+O desenvolvimento da Tarefa A do Trabalho Prático 3 permitiu aplicar na prática conceitos de processamento de cadeias em C. A implementação do algoritmo Boyer-Moore-Horspool demonstrou como uma heurística baseada apenas no último caractere da janela alcança desempenho linear com constante reduzida para textos naturais e alfabetos amplos, ao mesmo tempo em que os testes em DNA e em cadeias repetitivas evidenciaram suas limitações assintóticas no pior caso ($\Theta(n \cdot m)$). A implementação do Boyer-Moore completo, com as heurísticas do mau caractere e do bom sufixo, mostrou o outro lado do compromisso: o pré-processamento é mais elaborado, mas o algoritmo se mantém linear nos casos patológicos que degradam o BMH (cerca de $42$ vezes mais rápido em $\text{a}^n$ contra $\text{b}\,\text{a}^{63}$ com $n = 200$ kB, e com a vantagem crescendo com $m$ nas séries de pior caso) e é mais rápido em alfabetos pequenos com padrões longos. Em textos de alfabeto amplo e padrão curto, a diferença entre os dois é pequena e o BMH, por ser mais simples, é suficiente.
 
 % =========================================================================
 % 8. REFERÊNCIAS
