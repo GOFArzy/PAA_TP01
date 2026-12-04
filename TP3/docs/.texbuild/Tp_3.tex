@@ -187,6 +187,7 @@ O projeto foi organizado de forma modular em C99, separando cabeçalhos público
         \quad testes/ \\
         \quad \quad gerar\_casos.c \quad gerar\_grafico.c \\
         \quad \quad manifesto.csv \quad resultados\_bench.csv \\
+        \quad \quad resultados\_bench\_detalhe.csv \\
         \quad \quad comparacoes.csv \quad fonte\_bitmap.h \\
         \quad \quad teste\_bmh.c \quad teste\_bm.c \\
         \quad \quad teste\_analise.c \quad teste\_interface.c \\
@@ -202,6 +203,30 @@ O projeto foi organizado de forma modular em C99, separando cabeçalhos público
 \end{figure}
 
 Para a Tarefa A, definiu-se um contrato único em \texttt{include/algoritmos.h} para que as funções de busca recebam os mesmos parâmetros e produzam o mesmo formato de saída (vetor dinâmico de índices base 0, incluindo ocorrências sobrepostas). Dessa forma, o módulo principal (\texttt{src/main.c}) aciona o BMH diretamente e mantém o suporte pronto para cronometrar e comparar o BM assim que o módulo correspondente for integrado.
+
+\subsection{Como compilar e executar}
+
+O projeto precisa apenas de \texttt{gcc} e \texttt{make} (Linux ou Windows com MinGW), sem bibliotecas externas. Todos os comandos abaixo são executados a partir da pasta raiz do projeto (\texttt{TP3/}):
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,breaklines=true]
+make              # compila o programa principal (./tp3)
+make test         # compila e executa os 4 conjuntos de testes unitarios
+make casos        # gera os 59 pares de texto e padrao e o manifesto
+make grafico      # executa o benchmark 5 vezes e gera os graficos PNG
+make analise      # imprime a contagem de comparacoes (extra) de todos os casos
+make clean        # remove executaveis e objetos
+\end{lstlisting}
+
+O programa pode ser usado de duas formas. Sem argumentos (\texttt{./tp3}), abre o menu interativo, no qual o usuário informa o nome do arquivo de texto e o padrão (Figuras~\ref{fig:print_menu} e~\ref{fig:print_padrao_digitado}) e escolhe o algoritmo; os passos são: (1) carregar o texto, (2) digitar o padrão e (3) buscar com BMH, BM ou comparando os dois. Com argumentos, roda direto, sem menu:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,breaklines=true]
+./tp3 -t <arquivo_texto> -p <padrao> -a <bmh|bm|ambos>
+./tp3 -t <arquivo_texto> -P <arquivo_padrao> -a ambos --csv
+./tp3 --bench testes/manifesto.csv --alg ambos --reps 50
+./tp3 --bench-comp testes/manifesto.csv
+\end{lstlisting}
+
+As Figuras~\ref{fig:print_cli_csv} e~\ref{fig:print_bench_comp} mostram a saída dos dois últimos modos. Para repetir o experimento completo do relatório, basta executar \texttt{make casos} e, em seguida, \texttt{make grafico}; os gráficos são gravados em \texttt{docs/prints/} e a tabela de tempos em \texttt{testes/resultados\_bench.csv}.
 
 % =========================================================================
 % 3. TAREFA A — CASAMENTO EXATO DE PADRÕES
