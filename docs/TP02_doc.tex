@@ -145,12 +145,100 @@
 \end{center}
  
 \newpage
+\tableofcontents
+\thispagestyle{fancy}
+
+\newpage
 \setcounter{page}{2}
  
+% =========================================================================
+% 1. INTRODUÇÃO
+% =========================================================================
+
+\section{Introdução}
+
+Este relatório descreve o Trabalho Prático 2 da disciplina de \textbf{Projeto e Análise de Algoritmos (PAA)}, da Universidade Federal de Viçosa (UFV) --- Campus Florestal. O objetivo foi resolver o problema de escape de uma caverna em grade utilizando o paradigma de \textbf{Programação Dinâmica (DP)}, substituindo a busca exaustiva por Backtracking desenvolvida no TP1 por uma solução de tempo polinomial.
+
+No problema, um estudante deve percorrer uma grade retangular de dimensões $L \times C$, partindo da posição de entrada $I$ até a saída $F$, buscando terminar com o maior saldo possível de Pontos de Vida (HP). Para sobreviver, o HP nunca pode chegar a zero ou ficar negativo em nenhuma célula do trajeto. As regras de movimentação são restritas: a partir de qualquer ponto, só é permitido andar para \textbf{cima} (linha $i \to i-1$) ou para a \textbf{esquerda} (coluna $j \to j-1$).
+
+\subsubsection*{Por que usar Programação Dinâmica}
+
+Como os movimentos são apenas para cima e para a esquerda, a grade funciona naturalmente como um \textbf{Grafo Acíclico Dirigido (DAG)}: cada célula $(i,j)$ só pode ser alcançada a partir de $(i+1,j)$ (vindo de baixo) ou de $(i,j+1)$ (vindo da direita), sem qualquer risco de ciclos. Essa estrutura permite calcular as melhores decisões em \textbf{ordem topológica reversa}, preenchendo a tabela da posição $I$ em direção à saída $F$.
+
+O problema se encaixa nos dois pilares da Programação Dinâmica:
+\begin{enumerate}
+    \item \textbf{Subestrutura Ótima:} O maior HP ao alcançar uma célula $(i,j)$ é obtido a partir da melhor escolha entre os caminhos ótimos que chegam aos vizinhos $(i+1,j)$ e $(i,j+1)$, somando o efeito da célula atual;
+    \item \textbf{Sobreposição de Subproblemas:} Como múltiplos percursos passam pelas mesmas células intermediárias, a tabela de DP evita recalcular rotas repetidas, resolvendo cada célula uma única vez.
+\end{enumerate}
+
+Com isso, a complexidade temporal cai de exponencial (no Backtracking do TP1) para \textbf{polinomial}: $\Theta(L \cdot C)$ no preenchimento da tabela e $O(L + C)$ na reconstrução do trajeto. Para grades de grande porte, como $1000 \times 1000$, o tempo de execução fica na casa dos milissegundos.
+
+\subsubsection*{Bibliotecas utilizadas}
+
+O projeto foi desenvolvido em C99 utilizando apenas bibliotecas padrão: \texttt{stdio.h} (leitura de arquivos e saídas), \texttt{stdlib.h} (alocação dinâmica e conversões), \texttt{string.h} (leitura de tokens), \texttt{limits.h} (sentinela \texttt{INT\_MIN}), \texttt{errno.h} (detecção de overflow) e \texttt{time.h} (medições de tempo). O código compila sem avisos usando as opções \texttt{-Wall -Wextra -std=c99}.
+
+% =========================================================================
+% 2. ORGANIZAÇÃO
+% =========================================================================
+
+\section{Organização}
+
+O projeto foi desenvolvido em C99 e versionado no repositório oficial do grupo\footnote{https://github.com/GOFArzy/PAA\_TP01.git} (branch \texttt{tp2}). A estrutura de diretórios separa as interfaces públicas, implementações, utilitários e instâncias de teste:
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.75\textwidth}
+        \ttfamily\small
+        \begin{tabular}{|l|}
+        \hline
+        tp2/ \\
+        \quad include/ \\
+        \quad \quad mapa.h \quad\quad\quad  dp.h \quad\quad\quad  caminho.h \quad\quad  saida.h \\
+        \quad src/ \\
+        \quad \quad mapa.c \quad\quad\quad  dp.c \quad\quad\quad  caminho.c \quad\quad   saida.c \\
+        \quad \quad main.c \quad\quad\quad  gerador.c \\
+        \quad testes/ \\
+        \quad \quad teste\_mapa.c \quad  teste\_caminho.c \quad  teste\_saida.c \\
+        \quad \quad Caverna1.txt \quad  caminho\_escolha.txt \quad  ... \\
+        \quad Makefile \quad  README.md \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \vspace{0.2cm}
+    \caption{Estrutura de diretórios do projeto \texttt{tp2}}
+    \label{fig:estrutura}
+\end{figure}
+
+A Tabela~\ref{tab:divisao} consolida a divisão oficial de responsabilidades entre os cinco integrantes do grupo:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Divisão de módulos e responsabilidades dos integrantes.}
+\label{tab:divisao}
+\vspace{0.2cm}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Integrante} & \textbf{Módulo} & \textbf{Responsabilidades e Diferenciais} \\
+\hline
+Rafaella Ferreira & \texttt{mapa.h/.c} & Leitura e validação defensiva do arquivo de entrada (dimensões, tokens, inteiros com sinal, overflow via \texttt{errno.h}, unicidade de \texttt{I}/\texttt{F}), alocação e liberação da matriz; \texttt{teste\_mapa.c}. \\
+\hline
+Tomás Viana & \texttt{dp.h/.c} & Modelagem da recorrência de Bellman, preenchimento topológico da tabela DP com memoização, registro de predecessores, garantia de sobrevivência estrita (\text{HP} > 0); versão da solução com paredes e obstáculos no espaço 2D (\textbf{Extra 1}); contagem de caminhos ótimos empatados e exibição da tabela DP (\textbf{Extra 2}). \\
+\hline
+Otávio Pedroso & \texttt{caminho.h/.c} & Reconstrução retroativa $F \to I$ e inversão cronológica, validação sob cinco critérios, auditoria visual ASCII e métricas estatísticas (\textbf{Extra 3}); \texttt{teste\_caminho.c}. \\
+\hline
+Gabriel Marcus & \texttt{saida.h/.c}, \texttt{main.c}, \texttt{Makefile} & Interface de linha de comando, orquestração dos módulos, gravação de \texttt{resultado.txt}, automação multiplataforma; gerador parametrizável de mapas (\textbf{Extra 4}); \texttt{teste\_saida.c}. \\
+\hline
+Pedro Gonzaga & Testes e análise & Concepção dos mapas de teste (casos normais, limites e sem solução), medições experimentais de complexidade e revisão final da consistência dos resultados e do relatório. \\
+\hline
+\end{tabularx}
+\end{table}
+
 % =========================================================================
 % Leitura e representação da caverna
 % =========================================================================
  
+
 \section{Desenvolvimento}
  
 \subsection{``mapa.c'' e ``mapa.h''}
@@ -285,49 +373,51 @@ A função \texttt{mapa\_ler} aloca a matriz e quem a chamou é responsável por
  
 A leitura percorre cada uma das $L \times C$ células uma única vez, realizando em cada uma operações de custo constante (leitura de um texto de tamanho limitado, comparação e conversão). Logo, a complexidade de tempo de \texttt{mapa\_ler} é $\mathcal{O}(L \times C)$. A matriz de valores ocupa $\mathcal{O}(L \times C)$ de memória, mais $\mathcal{O}(L)$ para o vetor de ponteiros, o que mantém a complexidade espacial em $\mathcal{O}(L \times C)$. A função \texttt{mapa\_liberar} percorre as $L$ linhas, com custo $\mathcal{O}(L)$.
  
+\subsubsection*{Extra 1: Versão da Solução com Paredes e Obstáculos (Tomás)}
+
+Atendendo ao diferencial de modelar cavernas onde certas movimentações são impedidas por paredes ou obstáculos intransponíveis, foi desenvolvida por Tomás uma versão dedicada da solução:
+\begin{itemize}
+    \item \textbf{Representação no Mapa:} No arquivo de entrada, células com paredes são denotadas pelo caractere \texttt{\#} (ou pela constante sentinela \texttt{MAPA\_PAREDE}). A leitura identifica esses obstáculos sem romper a estrutura da matriz;
+    \item \textbf{Resolução com Bloqueio de Movimento (\texttt{dp\_resolver\_com\_paredes}):} Durante o preenchimento da tabela de memoização, células com paredes são tratadas como intransponíveis, permanecendo com \texttt{INT\_MIN} e zero caminhos. As transições a partir de células vizinhas verificam explicitamente se o destino é uma parede, impedindo a passagem e forçando o estudante a contornar o obstáculo por trajetórias alternativas. Caso as paredes bloqueiem todos os caminhos possíveis até \texttt{F}, a função reporta ausência de rota viável;
+    \item \textbf{Complexidade Assintótica:} O tratamento de paredes preserva rigorosamente a complexidade original da DP: tempo $\Theta(L \cdot C)$ e espaço $\Theta(L \cdot C)$, já que a checagem é realizada em tempo elementar $\mathcal{O}(1)$ por célula;
+    \item \textbf{Auditoria e Visualização:} As funções \texttt{mapa\_resumo} e \texttt{mapa\_imprimir} quantificam os obstáculos presentes e exibem as paredes marcadas com \texttt{\#} no terminal.
+\end{itemize}
+
 % =========================================================================
 % Programação Dinâmica
 % =========================================================================
 
 \subsection{``dp.c'' e ``dp.h''}
 
-O módulo de programação dinâmica é responsável por determinar a rota que maximiza os Pontos de Vida finais do estudante ao escapar da caverna, além de identificar se existe ao menos um caminho viável que permita alcançar a saída \texttt{F} sem que a vida chegue a zero ou a valores negativos. Foram utilizadas as bibliotecas \texttt{<stdio.h>} para operações de entrada e saída, \texttt{<stdlib.h>} para alocação e liberação dinâmica de memória, e \texttt{<limits.h>} para o uso da constante \texttt{INT\_MIN}, empregada como sentinela de células inacessíveis. Os arquivos que compõem o módulo são \texttt{include/dp.h} (interface pública) e \texttt{src/dp.c} (implementação dos algoritmos).
+O módulo de programação dinâmica é responsável por determinar o trajeto que leva o estudante de \texttt{I} até \texttt{F} com o maior saldo final de HP, garantindo vida positiva em cada passo. Caso não exista nenhum caminho viável, o módulo indica que a saída é inalcançável. Foram utilizadas as bibliotecas \texttt{stdio.h}, \texttt{stdlib.h} e \texttt{limits.h} (para a constante sentinela \texttt{INT\_MIN}). Os arquivos do módulo são \texttt{include/dp.h} (interface) e \texttt{src/dp.c} (implementação).
 
 \subsubsection*{Princípio da Programação Dinâmica e relação de recorrência}
 
-O problema consiste em conduzir o personagem da posição inicial \texttt{I} até a saída \texttt{F}. Pelas regras estabelecidas, a partir de qualquer célula $(i,j)$ os únicos movimentos permitidos são para \textbf{cima} (linha $i-1$) e para a \textbf{esquerda} (coluna $j-1$). Dessa forma, para que o estudante alcance a célula $(i,j)$, o passo imediatamente anterior deve ter ocorrido obrigatoriamente a partir de $(i+1,j)$ (movimento para cima vindo da linha de baixo) ou de $(i,j+1)$ (movimento para a esquerda vindo da coluna à direita).
+Como os movimentos permitidos são apenas para cima ($i-1$) e para a esquerda ($j-1$), qualquer célula $(i,j)$ só pode ser atingida a partir do vizinho de baixo $(i+1,j)$ ou do vizinho da direita $(i,j+1)$.
 
-O problema exibe as duas características fundamentais que justificam o uso de Programação Dinâmica:
-\begin{enumerate}
-    \item \textbf{Subestrutura Ótima:} O maior valor de Pontos de Vida acumulado ao alcançar uma célula $(i,j)$ pode ser decomposto na escolha ótima entre os estados antecessores viáveis $(i+1,j)$ e $(i,j+1)$, acrescido da variação de vida da própria célula $(i,j)$;
-    \item \textbf{Sobreposição de Subproblemas:} Diferentes trajetórias que partem de \texttt{I} convergem para as mesmas células intermediárias da caverna. Em vez de reavaliar recursivamente essas rotas múltiplas vezes (o que levaria a uma árvore exponencial), a tabela armazena a melhor solução para cada célula assim que é calculada.
-\end{enumerate}
-
-Sendo $\text{DP}[i][j]$ o valor máximo de Pontos de Vida com que o estudante ingressa na célula $(i,j)$, e $\text{valor}[i][j]$ a alteração de HP conferida por essa célula, a relação de recorrência que governa o preenchimento da tabela é:
+Sendo $\text{DP}[i][j]$ o maior valor de HP com que o estudante chega na célula $(i,j)$, e $\text{valor}[i][j]$ a variação de HP dessa célula, a relação de recorrência é definida por:
 
 \begin{equation}
 \text{DP}[i][j] = \max\Big(\text{DP}[i+1][j],\; \text{DP}[i][j+1]\Big) + \text{valor}[i][j]
 \label{eq:recorrencia_dp}
 \end{equation}
 
-sob as seguintes condições de contorno e restrições de viabilidade:
+com as seguintes condições:
 \begin{itemize}
-    \item \textbf{Caso Base:} Na posição inicial $I = (i_I, j_I)$, o valor é inicializado diretamente com o HP fornecido pelo arquivo de entrada:
+    \item \textbf{Caso Base:} Na célula inicial, o valor é o HP de entrada:
     $$\text{DP}[i_I][j_I] = \text{hp\_inicial}$$
-    \item \textbf{Condição de Vida Positiva para Transição:} Um movimento a partir de um vizinho só é considerado se o personagem estiver vivo naquela célula, ou seja, $\text{DP}[i+1][j] > 0$ ou $\text{DP}[i][j+1] > 0$. Vizinhos não visitados ou onde houve morte contêm \texttt{INT\_MIN} e são desconsiderados;
-    \item \textbf{Sobrevivência na Célula Atual:} Caso o valor resultante da transição $\text{DP}[i][j] \le 0$, o estudante perece naquela sala, tornando-a inviável como ponto de passagem. Nesses casos, o valor não é consolidado como rota válida e o estado permanece como inacessível.
+    \item \textbf{Condição de Vida Positiva:} Um movimento só é considerado se o estudante estiver vivo no vizinho de origem ($\text{DP} > 0$). Células não visitadas ou onde houve morte contêm \texttt{INT\_MIN} e são ignoradas;
+    \item \textbf{Sobrevivência na Célula Atual:} Se o HP resultante na célula for menor ou igual a zero ($\text{DP}[i][j] \le 0$), o estudante morre ali e a posição é descartada como rota válida.
 \end{itemize}
 
-\subsubsection*{Ordem topológica de preenchimento}
+\subsubsection*{Ordem de preenchimento}
 
-Como a transição da célula $(i,j)$ depende dos valores já computados em $(i+1,j)$ e $(i,j+1)$, o algoritmo deve resolver primeiro as linhas inferiores e colunas à direita. O algoritmo inicia na linha de \texttt{I} e percorre a matriz em sentido decrescente:
-
+Como o cálculo de $(i,j)$ depende de $(i+1,j)$ e $(i,j+1)$, a matriz é percorrida em sentido decrescente de linhas e colunas:
 \begin{itemize}
-    \item O laço externo itera a linha $i$ de $i_I$ até $0$ (de baixo para cima);
-    \item O laço interno itera a coluna $j$ de $j_I$ até $0$ (da direita para a esquerda).
+    \item O laço externo itera a linha $i$ de $i_I$ até 0 (de baixo para cima);
+    \item O laço interno itera a coluna $j$ de $j_I$ até 0 (da direita para a esquerda).
 \end{itemize}
-
-Dessa forma, no momento em que qualquer célula $(i,j)$ é avaliada, suas dependências $(i+1,j)$ e $(i,j+1)$ já foram completamente resolvidas e memorizadas na tabela.
+Assim, ao avaliar qualquer célula, os dois vizinhos de onde o estudante poderia ter vindo já estão calculados.
 
 \subsubsection*{Estruturas de dados}
 
@@ -340,6 +430,8 @@ struct Solucao {
     int hp_final;             /* maior HP ao chegar em F */
     int **melhor_hp;          /* tabela L x C com o maior HP em cada celula */
     Coordenada **pai;         /* tabela L x C com a celula antecessora */
+    int **num_caminhos;       /* Extra 2: quantidade de caminhos otimos por celula */
+    int caminhos_otimos;      /* Extra 2: total de caminhos otimos ate a saida F */
 };
 \end{lstlisting}
 
@@ -347,7 +439,8 @@ struct Solucao {
     \item \texttt{existe\_caminho} e \texttt{possivel}: \textit{flags} booleanas que registram se a saída \texttt{F} foi alcançada com vida positiva ($\text{HP} > 0$);
     \item \texttt{hp\_final}: armazena o valor ótimo de Pontos de Vida acumulados na célula de saída $(\text{fim\_linha}, \text{fim\_coluna})$;
     \item \texttt{melhor\_hp}: matriz $L \times C$ de inteiros alocada na \textit{Heap}, correspondente à tabela de programação dinâmica, onde cada entrada guarda o maior HP viável;
-    \item \texttt{pai}: matriz $L \times C$ de coordenadas (\texttt{Coordenada \{int linha; int coluna;\}}), onde cada posição guarda a célula imediatamente anterior que originou o caminho ótimo até $(i,j)$. Essa matriz viabiliza a posterior reconstrução do trajeto sem necessidade de recalcular a DP.
+    \item \texttt{pai}: matriz $L \times C$ de coordenadas (\texttt{Coordenada \{int linha; int coluna;\}}), onde cada posição guarda a célula imediatamente anterior que originou o caminho ótimo até $(i,j)$. Essa matriz viabiliza a posterior reconstrução do trajeto sem necessidade de recalcular a DP;
+    \item \texttt{num\_caminhos} e \texttt{caminhos\_otimos} (\textbf{Extra 2}): registram, respectivamente, a matriz de contagem de trajetórias ótimas por célula e o número total de rotas equivalentes que conduzem à saída com o mesmo HP máximo.
 \end{itemize}
 
 \subsubsection*{Funções e implementação}
@@ -376,23 +469,28 @@ for (i = il; i >= 0; i--) {
             continue; /* caso base ja tratado */
 
         int melhor = INT_MIN;
+        int caminhos = 0;
         Coordenada origem = {-1, -1};
 
         /* Veio de baixo (movimento para cima) */
         if (i + 1 < mapa->linhas && solucao->melhor_hp[i + 1][j] > 0) {
-            if (solucao->melhor_hp[i + 1][j] > melhor) {
-                melhor = solucao->melhor_hp[i + 1][j];
-                origem.linha = i + 1;
-                origem.coluna = j;
-            }
+            melhor = solucao->melhor_hp[i + 1][j];
+            caminhos = solucao->num_caminhos[i + 1][j];
+            origem.linha = i + 1;
+            origem.coluna = j;
         }
 
         /* Veio da direita (movimento para esquerda) */
         if (j + 1 < mapa->colunas && solucao->melhor_hp[i][j + 1] > 0) {
-            if (solucao->melhor_hp[i][j + 1] > melhor) {
-                melhor = solucao->melhor_hp[i][j + 1];
+            int hp_dir = solucao->melhor_hp[i][j + 1];
+            if (hp_dir > melhor) {
+                melhor = hp_dir;
+                caminhos = solucao->num_caminhos[i][j + 1];
                 origem.linha = i;
                 origem.coluna = j + 1;
+            } else if (hp_dir == melhor && melhor != INT_MIN) {
+                /* Extra 2: Empate no melhor HP, soma os caminhos alternativos */
+                caminhos += solucao->num_caminhos[i][j + 1];
             }
         }
 
@@ -400,6 +498,7 @@ for (i = il; i >= 0; i--) {
             int hp_novo = melhor + mapa->valor[i][j];
             if (hp_novo > 0) {
                 solucao->melhor_hp[i][j] = hp_novo;
+                solucao->num_caminhos[i][j] = caminhos;
                 solucao->pai[i][j] = origem;
             }
         }
@@ -407,14 +506,24 @@ for (i = il; i >= 0; i--) {
 }
 \end{lstlisting}
 
-\textbf{`dp\_liberar'}: Desaloca com segurança as duas matrizes dinâmicas da solução chamando as rotinas de liberação, zera todos os ponteiros para \texttt{NULL} e reseta os contadores da estrutura, permitindo que a função seja invocada repetidas vezes sem risco de falha de segmentação (\textit{double free}).
+\subsubsection*{Extra 2: Contagem de Caminhos Ótimos e Visualização da Tabela DP (Tomás)}
+
+Como funcionalidade extra desenvolvida por Tomás para enriquecer a resolução por DP, foram implementados dois recursos simples:
+\begin{itemize}
+    \item \textbf{Contagem de Caminhos Ótimos Empatados:} Se tanto o vizinho de baixo quanto o da direita permitirem chegar com o mesmo HP máximo acumulado, a célula soma a quantidade de formas de chegar por ambos:
+    $$\text{caminhos}[i][j] = \text{caminhos}[i+1][j] + \text{caminhos}[i][j+1]$$
+    Se um vizinho for estritamente melhor, herda apenas os caminhos dele. Ao final, o campo \texttt{caminhos\_otimos} da solução guarda quantas rotas de HP máximo existem até a saída \texttt{F};
+    \item \textbf{Visualização da Tabela DP (\texttt{dp\_imprimir\_tabela}):} Exibe no terminal a matriz com o melhor HP de cada célula (ou o caractere \texttt{-} se for inalcançável), permitindo inspecionar o resultado no modo \texttt{--verbose}.
+\end{itemize}
+
+\textbf{`dp\_liberar'}: Libera a memória das matrizes \texttt{melhor\_hp}, \texttt{pai} e \texttt{num\_caminhos}, zera os ponteiros e reseta a estrutura \texttt{Solucao}.
 
 \textbf{Decisões de implementação:}
 \begin{enumerate}
-    \item \textbf{Diferenciação entre célula inalcançável e morte:} Ao utilizar \texttt{INT\_MIN} como valor sentinela, distingue-se com exatidão uma célula que nunca pôde ser alcançada por nenhuma rota daquelas em que o personagem alcança mas tem vida nula ou negativa ($\le 0$).
-    \item \textbf{Prevenção contra transições a partir de personagens mortos:} A condicional \texttt{melhor\_hp[...] > 0} garante que caminhos onde o estudante morre não continuem a ser propagados na tabela, respeitando rigorosamente a restrição de que a vida deve ser sempre positiva.
-    \item \textbf{Gravação implícita de predecessores para reconstrução:} O registro da coordenada de origem em \texttt{pai[i][j]} durante o próprio preenchimento descarta a necessidade de manter pilhas de busca ou executar nova exploração retroativa comparando diferenças de valores, reduzindo a complexidade de recuperação do percurso para tempo linear estrito.
-    \item \textbf{Robustez e tratamento defensivo:} Caso ponteiros nulos sejam fornecidos ou as coordenadas de início/fim estejam fora dos limites do mapa, a rotina aborta a resolução de forma controlada devolvendo código de erro sem interrupções abruptas (\textit{crash}).
+    \item \textbf{Sentinela \texttt{INT\_MIN}:} Permite distinguir células que nunca foram visitadas daquelas em que o estudante chegou mas morreu ($\text{HP} \le 0$).
+    \item \textbf{Propagação com vida positiva:} A checagem $\text{HP} > 0$ garante que o personagem nunca continue se movimentando após a morte.
+    \item \textbf{Matriz de predecessores (\texttt{pai}):} Guardar de onde veio o melhor caminho diretamente na DP evita ter que recalcular ou buscar a rota depois, permitindo reconstruir o trajeto em tempo linear.
+    \item \textbf{Alocação segura com \texttt{calloc}:} Caso a alocação de alguma linha falhe, as linhas já alocadas são liberadas imediatamente, sem vazamento de memória.
 \end{enumerate}
 
 \subsubsection*{Gerenciamento de memória}
@@ -449,11 +558,11 @@ A estrutura \texttt{Solucao} reside normalmente na pilha da função chamadora, 
 
 \subsubsection*{Complexidade}
 
-A função \texttt{dp\_resolver} visita cada uma das $L \times C$ células no máximo uma vez. Em cada célula, são realizadas no máximo duas consultas a vizinhos adjacentes, comparações de inteiros e uma soma aritmética, todas operações de custo elementar $\mathcal{O}(1)$. Portanto, a complexidade de tempo de resolução por Programação Dinâmica é rigorosamente:
+A função \texttt{dp\_resolver} visita cada uma das $L \times C$ células uma única vez. Para cada célula, realiza no máximo duas verificações de vizinhos e uma soma aritmética, que são operações de custo $\mathcal{O}(1)$. Com isso, a complexidade de tempo é:
 $$\mathcal{O}(L \times C)$$
-Em termos de espaço, são alocadas duas matrizes de dimensão $L \times C$ (\texttt{melhor\_hp} de inteiros e \texttt{pai} de estruturas \texttt{Coordenada}), além dos vetores auxiliares de ponteiros de dimensão $L$, totalizando complexidade espacial de:
+Em relação ao espaço, são alocadas as matrizes de tamanho $L \times C$ para armazenar o melhor HP, os predecessores e a contagem de caminhos, além dos vetores de ponteiros, totalizando:
 $$\mathcal{O}(L \times C)$$
-A liberação de memória em \texttt{dp\_liberar} percorre as $L$ linhas das duas matrizes, demandando tempo $\mathcal{O}(L)$ e espaço adicional $\mathcal{O}(1)$.
+A liberação de memória em \texttt{dp\_liberar} percorre as linhas das matrizes, consumindo tempo $\mathcal{O}(L)$ e memória auxiliar $\mathcal{O}(1)$.
 
 % =========================================================================
 % Reconstrução e validação do caminho
@@ -638,6 +747,234 @@ void caminho_desenhar_ascii(FILE *saida, const Mapa *mapa,
 \end{itemize}
 
 O módulo aceita qualquer descritor de fluxo (\texttt{FILE *saida}), permitindo direcionar as visualizações para o console padrão (\texttt{stdout}) ou para arquivos de auditoria, preservando total independência em relação ao modo de execução obrigatório do programa.
+
+% =========================================================================
+% Gravação e saída do resultado (Gabs)
+% =========================================================================
+
+\subsection{``saida.c'' e ``saida.h''}
+
+O módulo de saída é responsável por persistir o resultado final do algoritmo no arquivo especificado pelo usuário (por padrão, \texttt{resultado.txt}), além de permitir a exibição formatada do percurso em qualquer fluxo de saída de texto aberto (como \texttt{stdout} ou \texttt{stderr}). A separação da escrita em um módulo dedicado isola o programa das operações de entrada e saída em disco, permitindo que os algoritmos de Programação Dinâmica e de reconstrução permaneçam livres de acoplamento com o sistema de arquivos. Os arquivos do módulo são \texttt{include/saida.h} (interface pública), \texttt{src/saida.c} (implementação) e \texttt{testes/teste\_saida.c} (suíte de testes unitários).
+
+\subsubsection*{Formato do arquivo de resultado}
+
+O comportamento do módulo de saída atende rigorosamente às exigências estipuladas no enunciado do trabalho:
+\begin{enumerate}
+    \item \textbf{Quando existe caminho viável:} O arquivo de saída contém exatamente uma coordenada por linha, no formato \texttt{"linha coluna"}, com indexação iniciada em zero (\textit{zero-based}), ordenada cronologicamente desde a célula inicial \texttt{I} até a saída \texttt{F};
+    \item \textbf{Quando não existe caminho viável:} O arquivo de saída não contém nenhuma coordenada nem mensagens adicionais, contendo única e exclusivamente a palavra sentinela \texttt{"impossível"}.
+\end{enumerate}
+
+\subsubsection*{Estruturas e códigos de retorno}
+
+O cabeçalho \texttt{include/saida.h} define as constantes e códigos de retorno utilizados para sinalizar o status das operações de gravação:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Códigos de retorno e constantes do módulo de saída.}
+\label{tab:codigos_saida}
+\vspace{0.2cm}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.8cm}|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Constante} & \textbf{Valor} & \textbf{Significado} \\
+\hline
+\texttt{SAIDA\_OK} & 0 & Gravação ou impressão concluída com sucesso \\
+\hline
+\texttt{SAIDA\_ERRO\_ARQUIVO} & $-1$ & Falha ao abrir ou criar o arquivo em disco \\
+\hline
+\texttt{SAIDA\_ERRO\_PARAMETROS} & $-2$ & Parâmetros inválidos (ponteiro de arquivo ou caminho nulo) \\
+\hline
+\texttt{SAIDA\_TEXTO\_SEM\_SOLUCAO} & \texttt{"impossível"} & Sequência textual exata gravada na ausência de rota \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Funções e implementação}
+
+O módulo fornece duas funções principais:
+
+\textbf{`resultado\_imprimir'}: Recebe um ponteiro de fluxo \texttt{FILE*} já aberto, o indicador booleano de existência de solução \texttt{existe\_caminho}, o vetor de coordenadas e a quantidade de passos. Caso \texttt{existe\_caminho} seja falso, ou o vetor seja nulo, imprime exclusivamente a constante \texttt{SAIDA\_TEXTO\_SEM\_SOLUCAO}. Caso contrário, percorre o vetor sequencialmente imprimindo a linha e a coluna de cada passo.
+
+\textbf{`resultado\_gravar'}: Recebe o nome ou caminho do arquivo de destino. A função valida os parâmetros, abre o arquivo em modo de escrita (\texttt{"w"}), delega a formatação para \texttt{resultado\_imprimir} e fecha o arquivo com segurança através de \texttt{fclose}, retornando o status correspondente.
+
+\begin{lstlisting}[language=C, caption={Implementação das funções de gravação e impressão em saida.c.}]
+int resultado_imprimir(FILE *stream, int existe_caminho,
+                       const Coordenada *caminho, int quantidade)
+{
+    if (stream == NULL)
+        return SAIDA_ERRO_PARAMETROS;
+
+    if (!existe_caminho || caminho == NULL || quantidade <= 0) {
+        fprintf(stream, "%s\n", SAIDA_TEXTO_SEM_SOLUCAO);
+        return SAIDA_OK;
+    }
+
+    for (int i = 0; i < quantidade; i++) {
+        fprintf(stream, "%d %d\n", caminho[i].linha, caminho[i].coluna);
+    }
+
+    return SAIDA_OK;
+}
+
+int resultado_gravar(const char *arquivo, int existe_caminho,
+                     const Coordenada *caminho, int quantidade)
+{
+    if (arquivo == NULL)
+        return SAIDA_ERRO_PARAMETROS;
+
+    FILE *f = fopen(arquivo, "w");
+    if (f == NULL)
+        return SAIDA_ERRO_ARQUIVO;
+
+    int status = resultado_imprimir(f, existe_caminho, caminho, quantidade);
+
+    if (fclose(f) != 0)
+        return SAIDA_ERRO_ARQUIVO;
+
+    return status;
+}
+\end{lstlisting}
+
+\textbf{Decisões de implementação:}
+\begin{enumerate}
+    \item \textbf{Modularidade e reuso (DRY):} A separação entre \texttt{resultado\_gravar} e \texttt{resultado\_imprimir} elimina duplicação de lógica. A mesma rotina que grava em arquivo pode ser utilizada para enviar o resultado para a saída padrão ou para fluxos de depuração;
+    \item \textbf{Garantia de ausência de ruído:} Para cenários sem solução, assegura-se que nenhuma linha em branco, caractere de espaço ou mensagem de depuração seja inserida além da palavra estipulada;
+    \item \textbf{Fechamento seguro de arquivo:} A rotina verifica o retorno de \texttt{fclose}, prevenindo corrupção silenciosa de dados em falhas de gravação.
+\end{enumerate}
+
+\subsubsection*{Complexidade}
+
+A gravação do percurso percorre o vetor de passos exatamente uma vez, realizando $K$ operações elementares de escrita formatada. Portanto, a complexidade temporal é $\mathcal{O}(K)$, onde $K \le L + C$ representa o número de células do percurso. A complexidade espacial adicional é $\mathcal{O}(1)$, já que a função opera diretamente sobre a memória previamente alocada.
+
+% =========================================================================
+% Execução, CLI e coordenação (Gabs)
+% =========================================================================
+
+\subsection{``main.c'', integração e interface de linha de comando}
+
+O arquivo \texttt{src/main.c} representa o ponto de entrada da aplicação, integrando de maneira coesa e desacoplada os módulos desenvolvidos pelos integrantes do grupo. Ele orquestra sequencialmente o fluxo de processamento:
+\begin{equation}
+\text{Interface CLI} \longrightarrow \text{mapa\_ler} \longrightarrow \text{dp\_resolver} \longrightarrow \text{caminho\_reconstruir} \longrightarrow \text{caminho\_validar} \longrightarrow \text{resultado\_gravar}
+\end{equation}
+
+\subsubsection*{Interface de linha de comando (CLI)}
+
+A aplicação é executada via linha de comando sem interface gráfica, respeitando as convenções estabelecidas:
+\begin{itemize}
+    \item \texttt{./tp2 <arquivo\_mapa> [arquivo\_saida] [opcoes]}: Sintaxe básica de invocação;
+    \item \texttt{<arquivo\_mapa>}: Parâmetro posicional obrigatório que indica o arquivo com a caverna;
+    \item \texttt{[arquivo\_saida]}: Parâmetro posicional opcional que define o arquivo de saída. Caso omitido, utiliza por padrão \texttt{resultado.txt} no diretório corrente;
+    \item \texttt{-v, --verbose}: Opção que exibe no terminal o relatório analítico do percurso (variação passo a passo do HP, dano acumulado e cura total) e o mapa da caverna desenhado em arte ASCII com a rota traçada;
+    \item \texttt{-h, --help}: Exibe o manual de utilização e parâmetros do executável, encerrando com código de sucesso.
+\end{itemize}
+
+Caso nenhum argumento seja fornecido, o programa emite uma mensagem clara de uso em \texttt{stderr} e encerra imediatamente com \texttt{EXIT\_FAILURE}, sem causar falha de segmentação.
+
+\begin{lstlisting}[language=C, caption={Estrutura central de coordenação e tratamento em main.c.}]
+int main(int argc, char *argv[])
+{
+    /* 1. Analise de argumentos de linha de comando */
+    ...
+    /* 2. Leitura do Mapa (Rafa) */
+    Mapa mapa;
+    int status_mapa = mapa_ler(arquivo_mapa, &mapa);
+    if (status_mapa != MAPA_OK) {
+        /* Trata codigos de erro com mensagens especificas em stderr */
+        return EXIT_FAILURE;
+    }
+
+    /* 3. Programacao Dinamica (Tomas) */
+    Solucao solucao;
+    int tem_solucao = dp_resolver(&mapa, &solucao);
+
+    /* 4. Reconstrucao e Validacao do Caminho (Otavio) */
+    Coordenada *caminho = NULL;
+    int quantidade_passos = 0;
+    int status_caminho = CAMINHO_SEM_SOLUCAO;
+
+    if (tem_solucao && solucao.existe_caminho) {
+        status_caminho = caminho_reconstruir(&mapa, &solucao, &caminho, &quantidade_passos);
+        if (status_caminho == CAMINHO_OK) {
+            caminho_validar(&mapa, caminho, quantidade_passos);
+        }
+    }
+
+    /* 5. Gravacao de Saida (Gabs) */
+    if (status_caminho == CAMINHO_OK && caminho != NULL && quantidade_passos > 0) {
+        resultado_gravar(arquivo_saida, 1, caminho, quantidade_passos);
+        printf("[SUCESSO] Rota encontrada! Passos: %d | HP final maximo: %d | Gravado em: %s\n",
+               quantidade_passos, solucao.hp_final, arquivo_saida);
+        if (verbose) {
+            caminho_imprimir_relatorio(stdout, &mapa, caminho, quantidade_passos);
+            caminho_desenhar_ascii(stdout, &mapa, caminho, quantidade_passos);
+        }
+    } else {
+        resultado_gravar(arquivo_saida, 0, NULL, 0);
+        printf("[SEM SOLUCAO] Nao ha rota viavel ate a saida F. Gravado \"%s\" em '%s'.\n",
+               SAIDA_TEXTO_SEM_SOLUCAO, arquivo_saida);
+    }
+
+    /* 6. Liberacao completa de recursos de todos os modulos */
+    caminho_liberar(caminho);
+    dp_liberar(&mapa, &solucao);
+    mapa_liberar(&mapa);
+
+    return EXIT_SUCCESS;
+}
+\end{lstlisting}
+
+\subsubsection*{Gerenciamento de memória e política de encerramento}
+
+A função \texttt{main} atua como guardiã da integridade da memória do programa. Todos os recursos alocados pelos módulos chamados (\texttt{mapa\_ler}, \texttt{dp\_resolver} e \texttt{caminho\_reconstruir}) possuem pontos garantidos de liberação ao término da execução (\texttt{mapa\_liberar}, \texttt{dp\_liberar} e \texttt{caminho\_liberar}), assegurando que nenhum bloco alocado na \textit{Heap} permaneça órfão (\textit{zero memory leaks}).
+
+% =========================================================================
+% Automação e compilação (Makefile - Gabs)
+% =========================================================================
+
+\subsection{Compilação e automação com ``Makefile''}
+
+A compilação do projeto é inteiramente automatizada pelo arquivo \texttt{tp2/Makefile}. Foram adotadas diretivas de compilação rigorosas para garantir a portabilidade e conformidade com o padrão C99:
+\begin{itemize}
+    \item Compilador: \texttt{gcc};
+    \item \textit{Flags} utilizadas: \texttt{-Wall -Wextra -std=c99 -Iinclude}.
+\end{itemize}
+
+O \texttt{Makefile} suporta os seguintes alvos de compilação e teste:
+\begin{itemize}
+    \item \texttt{make all}: Compila o executável principal (\texttt{tp2}), o gerador de mapas (\texttt{gerador}) e os testes de unidade (\texttt{teste\_mapa}, \texttt{teste\_caminho} e \texttt{teste\_saida});
+    \item \texttt{make tp2}: Compila unicamente o binário integrado da aplicação;
+    \item \texttt{make test}: Executa sequencialmente a suíte de testes de todos os módulos e um teste integrado ponta a ponta com \texttt{Caverna1.txt};
+    \item \texttt{make run}: Executa o programa principal com a entrada padrão do enunciado;
+    \item \texttt{make clean}: Remove com segurança todos os binários executáveis (\texttt{.exe} em ambiente Windows ou executáveis padrão em ambiente Unix), arquivos-objeto intermediários (\texttt{*.o}) e arquivos temporários de saída.
+\end{itemize}
+
+% =========================================================================
+% Extra 4: Gerador de mapas (Gabs)
+% =========================================================================
+
+\subsection{Extra 4: Gerador independente de mapas (``gerador.c'')}
+
+Para apoiar as etapas de testes de carga, validação de limites e análise empírica de desempenho, foi implementado o utilitário independente \texttt{src/gerador.c}, compilado como o executável \texttt{gerador}.
+
+\subsubsection*{Parâmetros e funcionalidades}
+
+O gerador opera através de linha de comando recebendo os seguintes parâmetros:
+\begin{lstlisting}[language=bash, caption={Sintaxe de invocacao do gerador de mapas.}]
+./gerador <arquivo_saida> <linhas> <colunas> <hp_inicial> [val_min] [val_max] [semente] [modo]
+\end{lstlisting}
+
+\begin{itemize}
+    \item \texttt{<arquivo\_saida>}: Nome do arquivo \texttt{.txt} a ser gerado;
+    \item \texttt{<linhas>} e \texttt{<colunas>}: Dimensões retangulares da caverna ($L \ge 2, C \ge 2$);
+    \item \texttt{<hp\_inicial>}: Pontos de vida iniciais atribuídos ao personagem ($\text{HP} > 0$);
+    \item \texttt{[val\_min]} e \texttt{[val\_max]}: Faixa numérica sorteada para as salas da caverna (padrão: $[-20, +20]$);
+    \item \texttt{[semente]}: Semente numérica para o gerador pseudoaleatório \texttt{srand}, permitindo a reprodução determinística de mapas;
+    \item \texttt{[modo]}: Define a estratégia de geração da caverna:
+    \begin{itemize}
+        \item \texttt{soluvel} (padrão): Posiciona $I$ no canto inferior direito e $F$ no canto superior esquerdo, garantindo a viabilidade topológica ($i_F \le i_I$ e $j_F \le j_I$). Além disso, o gerador traça ao menos uma rota com valores neutros ou positivos entre $I$ e $F$, garantindo matematicamente a existência de solução;
+        \item \texttt{impossivel}: Posiciona a saída em um quadrante inalcançável apenas por movimentos para cima e esquerda, ou cerca a rota com monstros de dano letal, testando a resiliência do algoritmo em emitir \texttt{impossível}.
+    \end{itemize}
+\end{itemize}
 
 \section{Resultados}
  
@@ -827,5 +1164,250 @@ Auditoria Extra 3 & Geração de métricas estatísticas e desenho ASCII no cons
 \end{table}
 
 Os arquivos de entrada utilizados encontram-se disponíveis na pasta \texttt{tp2/testes} do repositório: \texttt{Caverna1.txt}, \texttt{caminho\_escolha.txt} e \texttt{sem\_solucao\_morte.txt}.
+
+\subsection{Testes do módulo de saída e testes integrados (Gabs)}
+
+Para certificar o funcionamento do módulo de saída e a correta orquestração dos módulos integrados, foram conduzidos testes em duas etapas: testes unitários isolados com o utilitário \texttt{teste\_saida} e testes ponta a ponta com o executável principal \texttt{tp2}.
+
+\subsubsection*{Testes unitários de saída (\texttt{teste\_saida})}
+
+O utilitário \texttt{teste\_saida} valida diretamente as operações de \texttt{saida.c}:
+\begin{enumerate}
+    \item \textbf{Gravação de rota viável:} Grava um percurso simulado de 5 coordenadas em arquivo temporário, relê o arquivo e valida linha por linha a formatação \texttt{"linha coluna"};
+    \item \textbf{Gravação de impossibilidade:} Invoca \texttt{resultado\_gravar} com indicador de caminho inexistente e confirma que o arquivo gravado contém estritamente a palavra \texttt{"impossível"} sem linhas espúrias;
+    \item \textbf{Comportamento defensivo:} Verifica a rejeição segura (\texttt{SAIDA\_ERRO\_PARAMETROS}) diante de ponteiros nulos para arquivos ou fluxos de saída.
+\end{enumerate}
+
+Todos os testes unitários do módulo de saída foram executados e aprovados com sucesso.
+
+\subsubsection*{Execução integrada com o mapa do enunciado (\texttt{Caverna1.txt})}
+
+O executável \texttt{tp2} foi executado com o arquivo oficial do trabalho, \texttt{Caverna1.txt}, gerando o arquivo \texttt{resultado.txt}:
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.85\textwidth}
+        \ttfamily\small
+        \begin{tabular}{|l|}
+        \hline
+        \$ ./tp2 testes/Caverna1.txt \\
+        {[SUCESSO]} Rota encontrada! Passos: 7 | HP final maximo: 50 | Gravado em: resultado.txt \\[0.15cm]
+        \$ cat resultado.txt \\
+        3 4 \\
+        2 4 \\
+        2 3 \\
+        2 2 \\
+        2 1 \\
+        1 1 \\
+        1 0 \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \vspace{0.2cm}
+    \caption{Execução integrada e conteúdo exato de \texttt{resultado.txt} para \texttt{Caverna1.txt}}
+    \label{fig:exec_caverna1}
+\end{figure}
+
+O resultado confirma que o percurso inicia em $(3,4)$ e termina em $(1,0)$, passando pela célula $(2,4)$ que contém a poção de $+20$, alcançando o HP final de $50$ unidades de vida.
+
+\subsubsection*{Execução com relatório e visualização (\texttt{--verbose})}
+
+Ao adicionar a opção \texttt{--verbose}, o executável exibe no terminal o relatório detalhado e a representação ASCII da caverna:
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.85\textwidth}
+        \ttfamily\small
+        \begin{tabular}{|l|}
+        \hline
+        \$ ./tp2 testes/Caverna1.txt --verbose \\
+        {[SUCESSO]} Rota encontrada! Passos: 7 | HP final maximo: 50 | Gravado em: resultado.txt \\[0.15cm]
+        === Relatorio Detalhado do Percurso (Extra 3) === \\
+        Passo | Coordenada | Movimento | Efeito  | HP Resultante \\
+        ------+------------+-----------+---------+-------------- \\
+        \ \ \ \ 0 | \ \ ( 3, \ 4) | \ INICIO \ \ | \ \ \ -- \ \ | \ \ \ 40 [VIVO] \\
+        \ \ \ \ 1 | \ \ ( 2, \ 4) | \ CIMA \ \ \ \ | \ \ \ \ +20 | \ \ \ 60 [VIVO] \\
+        \ \ \ \ 2 | \ \ ( 2, \ 3) | ESQUERDA \ | \ \ \ \ \ \ 0 | \ \ \ 60 [VIVO] \\
+        \ \ \ \ 3 | \ \ ( 2, \ 2) | ESQUERDA \ | \ \ \ \ \ \ 0 | \ \ \ 60 [VIVO] \\
+        \ \ \ \ 4 | \ \ ( 2, \ 1) | ESQUERDA \ | \ \ \ \ \ \ 0 | \ \ \ 60 [VIVO] \\
+        \ \ \ \ 5 | \ \ ( 1, \ 1) | \ CIMA \ \ \ \ | \ \ \ \ -10 | \ \ \ 50 [VIVO] \\
+        \ \ \ \ 6 | \ \ ( 1, \ 0) | ESQUERDA \ | \ \ F (0) \ | \ \ \ 50 [VIVO] \\
+        ------+------------+-----------+---------+-------------- \\
+        Passos: 7 | HP: 40 -> 50 (Min: 40, Max: 60) | Dano: 10 | Cura: 20 \\[0.15cm]
+        === Visualizacao ASCII da Rota (Extra 3) === \\
+        \ \ \ \ \ \ 0 \ \ 1 \ \ 2 \ \ 3 \ \ 4 \\
+        \ \ \ \ -------------------- \\
+        \ 0 | \ . \ \ . \ \ . \ \ . \ \ . \ | \\
+        \ 1 | [F] \ < \ \ . \ \ . \ \ . \ | \\
+        \ 2 | \ . \ \ \^{} \ \ < \ \ < \ \ < \ | \\
+        \ 3 | \ . \ \ . \ \ . \ \ . \ [I] | \\
+        \ \ \ \ -------------------- \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \vspace{0.2cm}
+    \caption{Execução detalhada com relatório analítico e visualização da caverna}
+    \label{fig:exec_verbose}
+\end{figure}
+
+\subsubsection*{Execução em mapa sem solução viável}
+
+Ao processar a caverna \texttt{sem\_solucao\_morte.txt}, onde todas as trajetórias impõem dano letal ao estudante, o programa detecta a inviabilidade e grava exclusivamente a palavra exigida:
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.85\textwidth}
+        \ttfamily\small
+        \begin{tabular}{|l|}
+        \hline
+        \$ ./tp2 testes/sem\_solucao\_morte.txt \\
+        {[SEM SOLUCAO]} Nao ha rota viavel ate a saida F. Gravado "impossível" em 'resultado.txt'. \\[0.15cm]
+        \$ cat resultado.txt \\
+        impossível \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \vspace{0.2cm}
+    \caption{Saída gravada em \texttt{resultado.txt} para caso sem solução}
+    \label{fig:exec_sem_solucao}
+\end{figure}
+
+\subsection{Testes com mapas sintéticos gerados (Extra 4)}
+
+Foram geradas três cavernas sintéticas utilizando o utilitário \texttt{gerador} e executadas com o programa principal:
+\begin{enumerate}
+    \item \texttt{mapa\_gerado\_pequeno.txt}: Caverna $5 \times 5$, HP inicial 30, intervalo $[-10, +15]$, semente 101, modo solúvel. A execução encontrou rota ótima de 9 passos com HP final acumulado de 89 pontos;
+    \item \texttt{mapa\_gerado\_medio.txt}: Caverna $20 \times 20$ (400 células), HP inicial 80, intervalo $[-20, +20]$, semente 202, modo solúvel. A Programação Dinâmica encontrou o caminho ótimo de 39 passos com HP final de 467 pontos em menos de 10 milissegundos;
+    \item \texttt{mapa\_gerado\_sem\_solucao.txt}: Caverna $6 \times 6$, HP inicial 10, intervalo $[-50, -10]$, semente 303, modo impossível. A execução confirmou a gravação imediata de \texttt{"impossível"}.
+\end{enumerate}
+
+A Tabela~\ref{tab:testes_integrados} consolida a totalidade dos casos de teste integrados executados com o programa principal:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Consolidação dos casos de teste integrados do programa principal.}
+\label{tab:testes_integrados}
+\vspace{0.2cm}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}X|}
+\hline
+\textbf{Arquivo de Teste} & \textbf{Configuração / Dimensões} & \textbf{HP Final} & \textbf{Resultado em resultado.txt} \\
+\hline
+\texttt{Caverna1.txt} & $4 \times 5$, HP inicial 40 & 50 & 7 coordenadas ($I \to F$) \\
+\hline
+\texttt{caminho\_escolha.txt} & $3 \times 3$, HP inicial 20 & 70 & 5 coordenadas ($I \to F$) \\
+\hline
+\texttt{sem\_solucao\_morte.txt} & $3 \times 3$, HP inicial 10 & 0 (morte) & \texttt{"impossível"} \\
+\hline
+\texttt{mapa\_gerado\_pequeno.txt} & $5 \times 5$, HP inicial 30 & 89 & 9 coordenadas ($I \to F$) \\
+\hline
+\texttt{mapa\_gerado\_medio.txt} & $20 \times 20$, HP inicial 80 & 467 & 39 coordenadas ($I \to F$) \\
+\hline
+\texttt{mapa\_gerado\_sem\_solucao.txt} & $6 \times 6$, HP inicial 10 & Inviável & \texttt{"impossível"} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Todos os arquivos de teste utilizados encontram-se disponíveis no diretório \texttt{tp2/testes}.
+
+
+
+% =========================================================================
+% Analise experimental de complexidade
+% =========================================================================
+
+\subsection{An\'{a}lise experimental de complexidade}
+
+Para verificar empiricamente a complexidade assint\'{o}tica do algoritmo de Programa\c{c}\~{a}o Din\^{a}mica implementado, foram geradas cavernas sint\'{e}ticas em escala crescente com o utilit\'{a}rio \texttt{gerador} (modo \texttt{soluvel}, semente fixa $42$, intervalo $[-20, +20]$) e medido o tempo de execu\c{c}\~{a}o completo do programa principal --- da leitura do arquivo at\'{e} a grava\c{c}\~{a}o de \texttt{resultado.txt} --- com a fun\c{c}\~{a}o \texttt{clock()} da biblioteca \texttt{time.h}.
+
+\subsubsection*{Complexidade te\'{o}rica esperada}
+
+A tabela de Programa\c{c}\~{a}o Din\^{a}mica possui $L \times C$ entradas, e cada entrada \'{e} calculada em tempo constante $O(1)$ (apenas duas compara\c{c}\~{o}es entre vizinhos). O preenchimento completo \'{e} portanto $\Theta(L \cdot C)$. A reconstru\c{c}\~{a}o do caminho percorre no m\'{a}ximo $L + C - 1$ c\'{e}lulas, operando em $O(L + C)$. A leitura do arquivo tamb\'{e}m \'{e} $O(L \cdot C)$. Logo, a complexidade total do programa \'{e} dominada pelo preenchimento da tabela:
+
+$$T(L, C) = \Theta(L \cdot C)$$
+
+O consumo de mem\'{o}ria na \textit{Heap} compreende duas matrizes $L \times C$ (tabelas \texttt{melhor\_hp} e \texttt{pai}), mais a aloca\c{c}\~{a}o $O(L \cdot C)$ do mapa e o vetor $O(L + C)$ do caminho, resultando em:
+
+$$M(L, C) = O(L \cdot C)$$
+
+\subsubsection*{Resultados experimentais}
+
+A Tabela~\ref{tab:benchmark} apresenta os tempos de execu\c{c}\~{a}o medidos com compila\c{c}\~{a}o padr\~{a}o (\texttt{gcc -std=c99}, sem otimiza\c{c}\~{o}es adicionais), para tornar a medi\c{c}\~{a}o mais representativa do custo algor\'{i}tmico. Cada cen\'{a}rio foi executado tr\^{e}s vezes e reporta-se a m\'{e}dia:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tempos de execu\c{c}\~{a}o do programa principal em fun\c{c}\~{a}o do tamanho da caverna.}
+\label{tab:benchmark}
+\vspace{0.2cm}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{1.4cm}|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}X|}
+\hline
+\textbf{$L$} & \textbf{$C$} & \textbf{$L \times C$ (c\'{e}lulas)} & \textbf{Tempo m\'{e}dio (ms)} & \textbf{Raz\~{a}o $T / (L{\times}C)$ $(\mu\text{s/c\'{e}lula})$} \\
+\hline
+4    & 5    & 20          & ${<}\,1$     & --- \\
+\hline
+20   & 20   & 400         & ${<}\,1$     & --- \\
+\hline
+100  & 100  & 10\,000     & $\approx 1$  & $\approx 0{,}10$ \\
+\hline
+200  & 200  & 40\,000     & $\approx 3$  & $\approx 0{,}08$ \\
+\hline
+500  & 500  & 250\,000    & $\approx 18$ & $\approx 0{,}07$ \\
+\hline
+1000 & 1000 & 1\,000\,000 & $\approx 72$ & $\approx 0{,}07$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Interpreta\c{c}\~{a}o dos resultados}
+
+Os dados confirmam a complexidade te\'{o}rica $\Theta(L \cdot C)$: ao quadruplicar o n\'{u}mero total de c\'{e}lulas --- de $250\,000$ para $1\,000\,000$ (fator $4\times$) --- o tempo de execu\c{c}\~{a}o cresce aproximadamente $4\times$ tamb\'{e}m (de $\approx 18\,\text{ms}$ para $\approx 72\,\text{ms}$). A raz\~{a}o $T / (L \times C)$ estabiliza em torno de $0{,}07\,\mu\text{s}$ por c\'{e}lula ap\'{o}s os casos menores, onde o custo fixo de abertura de arquivo e inicializa\c{c}\~{o}es domina o tempo total. Isso evidencia que:
+
+\begin{itemize}
+    \item O algoritmo \'{e} \textbf{linear no n\'{u}mero de c\'{e}lulas} e, portanto, eficiente mesmo para inst\^{a}ncias de grande escala;
+    \item Para a grade de $1000 \times 1000$ (1 milh\~{a}o de c\'{e}lulas), o tempo total de execu\c{c}\~{a}o permanece abaixo de \textbf{100 milissegundos}, confirmando a viabilidade pr\'{a}tica da abordagem;
+    \item A diferen\c{c}a em rela\c{c}\~{a}o ao Backtracking exponencial do TP1 \'{e} dr\'{a}stica: enquanto a DP resolve em $\approx 72\,\text{ms}$ uma grade de $10^6$ c\'{e}lulas, o Backtracking seria invi\'{a}vel em qualquer grade maior que aproximadamente $20 \times 20$ no mesmo equipamento.
+\end{itemize}
+
+% =========================================================================
+% 5. CONCLUSAO
+% =========================================================================
+
+\section{Conclusão}
+
+O Trabalho Prático 2 permitiu aplicar na prática o paradigma de \textbf{Programação Dinâmica}, evidenciando o impacto da escolha correta de algoritmo. Ao modelar a caverna como um DAG implícito e preencher a tabela em ordem topológica reversa, o problema de encontrar a rota de maior HP foi reduzido de uma busca exaustiva exponencial (Backtracking do TP1) para uma solução de tempo polinomial $\Theta(L \cdot C)$. Isso tornou possível resolver instâncias com um milhão de células em menos de 100\,ms.
+
+A implementação modular em C99 atendeu a todos os requisitos do projeto:
+\begin{itemize}
+    \item O módulo \texttt{mapa} realiza a leitura e validação defensiva do arquivo de entrada;
+    \item O módulo \texttt{dp} calcula a rota ótima com garantia de sobrevivência estrita ($\text{HP} > 0$);
+    \item O módulo \texttt{caminho} reconstrói o percurso e audita a rota sob critérios formais de legalidade;
+    \item O módulo \texttt{saida} grava o arquivo \texttt{resultado.txt} no formato padronizado;
+    \item O \texttt{Makefile} automatiza a compilação sem avisos (\texttt{-Wall -Wextra}).
+\end{itemize}
+
+Além do escopo obrigatório, o grupo implementou quatro funcionalidades extras:
+\begin{itemize}
+    \item \textbf{Extra 1 (Tomás):} Versão da solução considerando espaço 2D com paredes e obstáculos (\texttt{\#}), contornando bloqueios via \texttt{dp\_resolver\_com\_paredes} ou reportando impossibilidade sem perda de eficiência;
+    \item \textbf{Extra 2 (Tomás):} Contagem de múltiplos caminhos ótimos empatados e exibição da tabela de DP;
+    \item \textbf{Extra 3 (Otávio):} Visualizador em arte ASCII do caminho percorrido e métricas passo a passo no modo \texttt{--verbose};
+    \item \textbf{Extra 4 (Gabriel):} Gerador configurável de mapas de caverna com semente reprodutível.
+\end{itemize}
+
+Por fim, os testes experimentais comprovaram o comportamento linear em relação ao número de células da grade, demonstrando a robustez e eficiência da solução desenvolvida.
+
+% =========================================================================
+% 6. REFERENCIAS
+% =========================================================================
+
+\section{Refer\^{e}ncias}
+
+Para versionar o projeto e hospedar os c\'{o}digos, foi utilizado o GitHub~[1].\\
+Refer\^{e}ncia te\'{o}rica de base sobre Programa\c{c}\~{a}o Din\^{a}mica e an\'{a}lise de algoritmos~[2].\\
+Especifica\c{c}\~{a}o do problema e diretrizes de documenta\c{c}\~{a}o da disciplina~[3].\\[0.6cm]
+
+\noindent [1] GitHub. Reposit\'{o}rio oficial do trabalho. Dispon\'{i}vel em: \url{https://github.com/GOFArzy/PAA\_TP01.git}. \'{U}ltimo acesso em: 20 de novembro de 2026.\\[0.35cm]
+\noindent [2] CORMEN, T. H.; LEISERSON, C. E.; RIVEST, R. L.; STEIN, C. \textbf{Algoritmos: Teoria e Pr\'{a}tica}. 3. ed. Rio de Janeiro: Elsevier, 2012.\\[0.35cm]
+\noindent [3] BARBOSA, D. M. \textbf{Diretrizes b\'{a}sicas para as documenta\c{c}\~{o}es da disciplina}. Universidade Federal de Vi\c{c}osa --- Campus UFV-Florestal, 2026.
 
 \end{document}
