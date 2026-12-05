@@ -1,0 +1,46 @@
+\section{Motor da Cifra e Chave Aleat\'oria (Integrante 2)}
+
+\subsection{L\'ogica Matem\'atica da Cifra}
+A cifra de C\'esar \'e uma cifra de substitui\c{c}\~ao monoalfab\'etica baseada em aritm\'etica modular sobre o alfabeto latino de $m = 26$ letras. Cada caractere alfab\'etico ASCII $c$ \'e mapeado para um \'indice inteiro $p \in \{0, 1, \dots, 25\}$ relativo \`a sua base (\texttt{'A'} para mai\'usculas e \texttt{'a'} para min\'usculas):
+\[
+p = c - \text{base}.
+\]
+
+Dado um deslocamento inteiro qualquer $x \in \mathbb{Z}$ (positivo, negativo ou com $|x| \ge 26$), define-se primeiramente o deslocamento normalizado $s \in \{0, 1, \dots, 25\}$:
+\[
+s = ((x \bmod 26) + 26) \bmod 26.
+\]
+Na implementa\c{c}\~ao em C, calcula-se $s = x \bmod 26$ e, caso $s < 0$, soma-se $26$. Essa ordem evita estouro de inteiro (\textit{signed overflow}) mesmo para extremos como \texttt{INT\_MIN}.
+
+As fun\c{c}\~oes de criptografia $E_s(p)$ e descriptografia $D_s(q)$ s\~ao dadas por:
+\[
+E_s(p) = (p + s) \bmod 26, \qquad D_s(q) = (q + (26 - s)) \bmod 26,
+\]
+preservando a caixa da letra original e mantendo inalterados caracteres n\~ao alfab\'eticos (espa\c{c}os, d\'igitos, quebras de linha e pontua\c{c}\~ao).
+
+\subsection{Gera\c{c}\~ao de Chave Aleat\'oria}
+No modo de chave aleat\'oria, a semente do gerador pseudoaleat\'orio \'e inicializada uma \'unica vez com \texttt{srand((unsigned int)time(NULL))}. Em seguida, sorteia-se uma chave inteira no intervalo $[1, 25]$ por meio de:
+\[
+k = (\texttt{rand()} \bmod 25) + 1.
+\]
+A exclus\~ao do valor $0$ (e m\'ultiplos de $26$) garante que o texto n\~ao permane\c{c}a inalterado ap\'os a cifragem. Ao t\'ermino do processo, o sistema exibe explicitamente a chave $k$ utilizada ao usu\'ario.
+
+\subsection{An\'alise de Complexidade}
+Seja $n$ o comprimento do texto de entrada (em caracteres):
+\begin{itemize}
+    \item \textbf{Complexidade de Tempo:} $\mathcal{O}(n)$, pois cada caractere da entrada \'e visitado exatamente uma vez e a opera\c{c}\~ao de deslocamento modular executa em tempo constante $\mathcal{O}(1)$.
+    \item \textbf{Complexidade de Espa\c{c}o Auxiliar:} $\mathcal{O}(1)$, j\'a que o algoritmo utiliza apenas vari\'aveis escalares auxiliares (suportando inclusive opera\c{c}\~ao \textit{in-place}), al\'em do buffer de sa\'ida de tamanho $n + 1$.
+\end{itemize}
+
+\subsection{Extra: Cifra Polialfab\'etica (Vigen\`ere) e Compara\c{c}\~ao de Seguran\c{c}a}
+Como extens\~ao, foi implementada a cifra polialfab\'etica de Vigen\`ere, que recebe uma palavra-chave textual $K = k_0 k_1 \dots k_{L-1}$ de comprimento efetivo $L \ge 1$ (considerando suas letras ASCII). Para a $j$-\'esima letra do texto claro, o deslocamento aplicado varia conforme a posi\c{c}\~ao na chave:
+\[
+E_K(p_j) = (p_j + k_{j \bmod L}) \bmod 26, \qquad D_K(q_j) = (q_j - k_{j \bmod L} + 26) \bmod 26,
+\]
+mantendo caracteres n\~ao alfab\'eticos intactos e sem avan\c{c}ar o \'indice da chave. Sua complexidade tamb\'em \'e $\mathcal{O}(n)$ em tempo e $\mathcal{O}(1)$ em espa\c{c}o auxiliar.
+
+\paragraph{Compara\c{c}\~ao de Seguran\c{c}a:}
+\begin{itemize}
+    \item \textbf{Cifra de C\'esar (Monoalfab\'etica):} possui espa\c{c}o de chaves de apenas $25$ deslocamentos n\~ao triviais, tornando-a vulner\'avel \`a for\c{c}a bruta imediata. Por preservar integralmente a distribui\c{c}\~ao de frequ\^encia das letras do idioma, tamb\'em \'e facilmente quebrada por an\'alise estat\'istica (como o teste Qui-quadrado $\chi^2$).
+    \item \textbf{Cifra de Vigen\`ere (Polialfab\'etica):} expande o espa\c{c}o de chaves para $26^L$ combina\c{c}\~oes poss\'iveis (crescimento exponencial no tamanho $L$ da palavra-chave). Como uma mesma letra do texto claro pode ser cifrada em diferentes letras no texto cifrado, a assinatura de frequ\^encia simples \'e achatada, inviabilizando a quebra direta por an\'alise de frequ\^encia monoalfab\'etica. Ainda assim, em textos longos frente a chaves curtas, torna-se vulner\'avel a t\'ecnicas de estima\c{c}\~ao do per\'iodo $L$ (como o m\'etodo de Kasiski ou \'indice de coincid\^encia) seguidas de an\'alise de frequ\^encia por subgrupo.
+\end{itemize}
