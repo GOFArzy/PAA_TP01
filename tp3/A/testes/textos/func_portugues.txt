@@ -1,0 +1,1 @@
+No casamento exato de padroes, o algoritmo Boyer-Moore-Horspool (BMH) simplifica o algoritmo Boyer-Moore (BM) utilizando apenas a heuristica de mau caractere baseada no ultimo caractere da janela atual. Esse algoritmo apresenta excelente desempenho pratico em textos naturais e permite comparar algoritmos de busca exata com rigor.

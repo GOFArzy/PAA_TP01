@@ -1,0 +1,60 @@
+serie,caso,arquivo_texto,n_texto,arquivo_padrao,n_padrao,observacao
+funcional,pt_comum,testes/textos/func_portugues.txt,332,testes/padroes/func_pat_algoritmo.txt,9,Ocorrencias multiplas em texto em portugues
+funcional,pt_ausente,testes/textos/func_portugues.txt,332,testes/padroes/func_pat_ausente.txt,9,Padrao inexistente no texto
+funcional,sobreposto,testes/textos/func_sobreposto.txt,18,testes/padroes/func_pat_sobreposto.txt,3,Ocorrencias sobrepostas (indices 0 2 4 6 10 13 15)
+serie1_escala_n,ascii_n_1m,testes/textos/s1_ascii_1m.txt,1000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (1000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_2m,testes/textos/s1_ascii_2m.txt,2000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (2000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_3m,testes/textos/s1_ascii_3m.txt,3000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (3000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_4m,testes/textos/s1_ascii_4m.txt,4000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (4000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_5m,testes/textos/s1_ascii_5m.txt,5000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (5000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_6m,testes/textos/s1_ascii_6m.txt,6000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (6000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_7m,testes/textos/s1_ascii_7m.txt,7000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (7000000 bytes) com m=32 fixo
+serie1_escala_n,ascii_n_8m,testes/textos/s1_ascii_8m.txt,8000000,testes/padroes/s1_pat_32.txt,32,Texto ASCII (8000000 bytes) com m=32 fixo
+serie2_escala_m,dna_m_4_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_4_p1.txt,4,DNA (|Sigma|=4) n=2MB, m=4, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_4_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_4_p2.txt,4,DNA (|Sigma|=4) n=2MB, m=4, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_4_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_4_p3.txt,4,DNA (|Sigma|=4) n=2MB, m=4, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_4_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_4_p4.txt,4,DNA (|Sigma|=4) n=2MB, m=4, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_4_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_4_p5.txt,4,DNA (|Sigma|=4) n=2MB, m=4, padrao 5/5 sorteado do texto
+serie2_escala_m,dna_m_8_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_8_p1.txt,8,DNA (|Sigma|=4) n=2MB, m=8, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_8_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_8_p2.txt,8,DNA (|Sigma|=4) n=2MB, m=8, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_8_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_8_p3.txt,8,DNA (|Sigma|=4) n=2MB, m=8, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_8_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_8_p4.txt,8,DNA (|Sigma|=4) n=2MB, m=8, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_8_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_8_p5.txt,8,DNA (|Sigma|=4) n=2MB, m=8, padrao 5/5 sorteado do texto
+serie2_escala_m,dna_m_16_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_16_p1.txt,16,DNA (|Sigma|=4) n=2MB, m=16, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_16_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_16_p2.txt,16,DNA (|Sigma|=4) n=2MB, m=16, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_16_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_16_p3.txt,16,DNA (|Sigma|=4) n=2MB, m=16, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_16_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_16_p4.txt,16,DNA (|Sigma|=4) n=2MB, m=16, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_16_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_16_p5.txt,16,DNA (|Sigma|=4) n=2MB, m=16, padrao 5/5 sorteado do texto
+serie2_escala_m,dna_m_32_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_32_p1.txt,32,DNA (|Sigma|=4) n=2MB, m=32, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_32_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_32_p2.txt,32,DNA (|Sigma|=4) n=2MB, m=32, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_32_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_32_p3.txt,32,DNA (|Sigma|=4) n=2MB, m=32, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_32_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_32_p4.txt,32,DNA (|Sigma|=4) n=2MB, m=32, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_32_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_32_p5.txt,32,DNA (|Sigma|=4) n=2MB, m=32, padrao 5/5 sorteado do texto
+serie2_escala_m,dna_m_64_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_64_p1.txt,64,DNA (|Sigma|=4) n=2MB, m=64, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_64_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_64_p2.txt,64,DNA (|Sigma|=4) n=2MB, m=64, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_64_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_64_p3.txt,64,DNA (|Sigma|=4) n=2MB, m=64, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_64_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_64_p4.txt,64,DNA (|Sigma|=4) n=2MB, m=64, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_64_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_64_p5.txt,64,DNA (|Sigma|=4) n=2MB, m=64, padrao 5/5 sorteado do texto
+serie2_escala_m,dna_m_128_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_128_p1.txt,128,DNA (|Sigma|=4) n=2MB, m=128, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_128_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_128_p2.txt,128,DNA (|Sigma|=4) n=2MB, m=128, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_128_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_128_p3.txt,128,DNA (|Sigma|=4) n=2MB, m=128, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_128_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_128_p4.txt,128,DNA (|Sigma|=4) n=2MB, m=128, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_128_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_128_p5.txt,128,DNA (|Sigma|=4) n=2MB, m=128, padrao 5/5 sorteado do texto
+serie2_escala_m,dna_m_256_p1,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_256_p1.txt,256,DNA (|Sigma|=4) n=2MB, m=256, padrao 1/5 sorteado do texto
+serie2_escala_m,dna_m_256_p2,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_256_p2.txt,256,DNA (|Sigma|=4) n=2MB, m=256, padrao 2/5 sorteado do texto
+serie2_escala_m,dna_m_256_p3,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_256_p3.txt,256,DNA (|Sigma|=4) n=2MB, m=256, padrao 3/5 sorteado do texto
+serie2_escala_m,dna_m_256_p4,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_256_p4.txt,256,DNA (|Sigma|=4) n=2MB, m=256, padrao 4/5 sorteado do texto
+serie2_escala_m,dna_m_256_p5,testes/textos/s2_dna_2m.txt,2000000,testes/padroes/s2_dna_pat_256_p5.txt,256,DNA (|Sigma|=4) n=2MB, m=256, padrao 5/5 sorteado do texto
+serie3_pior_caso,pior_caso_aaa_baaa,testes/textos/s3_repetitivo_200k.txt,200000,testes/padroes/s3_pat_pior_64.txt,64,Pior caso O(n*m): texto aaa... e padrao baaa... (m=64)
+serie3_pior_caso,periodico_ab,testes/textos/s3_periodico_ab_200k.txt,200000,testes/padroes/s3_pat_periodico_64.txt,64,Texto periodico abab... e padrao cabab...a (m=64)
+serie4_pior_escala_n,pior_n_50k,testes/textos/s4_aaa_50k.txt,50000,testes/padroes/s4_pat_pior_64.txt,64,Pior caso: texto a^50000 e padrao b a^63 (m=64)
+serie4_pior_escala_n,pior_n_100k,testes/textos/s4_aaa_100k.txt,100000,testes/padroes/s4_pat_pior_64.txt,64,Pior caso: texto a^100000 e padrao b a^63 (m=64)
+serie4_pior_escala_n,pior_n_200k,testes/textos/s4_aaa_200k.txt,200000,testes/padroes/s4_pat_pior_64.txt,64,Pior caso: texto a^200000 e padrao b a^63 (m=64)
+serie4_pior_escala_n,pior_n_400k,testes/textos/s4_aaa_400k.txt,400000,testes/padroes/s4_pat_pior_64.txt,64,Pior caso: texto a^400000 e padrao b a^63 (m=64)
+serie4_pior_escala_n,pior_n_800k,testes/textos/s4_aaa_800k.txt,800000,testes/padroes/s4_pat_pior_64.txt,64,Pior caso: texto a^800000 e padrao b a^63 (m=64)
+serie5_pior_escala_m,pior_m_8,testes/textos/s5_aaa_200k.txt,200000,testes/padroes/s5_pat_pior_8.txt,8,Pior caso: texto a^200000 e padrao b a^7
+serie5_pior_escala_m,pior_m_16,testes/textos/s5_aaa_200k.txt,200000,testes/padroes/s5_pat_pior_16.txt,16,Pior caso: texto a^200000 e padrao b a^15
+serie5_pior_escala_m,pior_m_32,testes/textos/s5_aaa_200k.txt,200000,testes/padroes/s5_pat_pior_32.txt,32,Pior caso: texto a^200000 e padrao b a^31
+serie5_pior_escala_m,pior_m_64,testes/textos/s5_aaa_200k.txt,200000,testes/padroes/s5_pat_pior_64.txt,64,Pior caso: texto a^200000 e padrao b a^63
+serie5_pior_escala_m,pior_m_128,testes/textos/s5_aaa_200k.txt,200000,testes/padroes/s5_pat_pior_128.txt,128,Pior caso: texto a^200000 e padrao b a^127
+serie5_pior_escala_m,pior_m_256,testes/textos/s5_aaa_200k.txt,200000,testes/padroes/s5_pat_pior_256.txt,256,Pior caso: texto a^200000 e padrao b a^255
