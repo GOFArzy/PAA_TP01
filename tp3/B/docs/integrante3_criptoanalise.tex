@@ -1,0 +1,79 @@
+\section{Criptoan\'alise: An\'alise de Frequ\^encia e Quebra (Integrante 3)}
+
+\subsection{Contagem de Ocorr\^encias e Tabela de Frequ\^encias}
+A cifra de deslocamento (\textit{cifra de C\'esar}) preserva a estrutura estat\'istica do idioma original, pois realiza apenas uma permuta\c{c}\~ao c\'iclica fixa sobre as $26$ letras do alfabeto latino. O m\'odulo \texttt{criptoanalise} (arquivos \texttt{include/criptoanalise.h} e \texttt{src/criptoanalise.c}) inicia a quebra contando quantas vezes cada letra ASCII (\texttt{'A'}--\texttt{'Z'} e \texttt{'a'}--\texttt{'z'}) ocorre no texto cifrado, tratando mai\'usculas e min\'usculas de forma unificada no vetor \texttt{contagem[26]}.
+
+Espa\c{c}os, quebras de linha, d\'igitos num\'ericos e sinais de pontua\c{c}\~ao n\~ao s\~ao deslocados pela cifra e, portanto, s\~ao ignorados tanto na contagem total $N$ de letras v\'alidas quanto no c\'alculo percentual. Caso $N = 0$ (texto sem nenhuma letra alfab\'etica ASCII), a rotina devolve o c\'odigo \texttt{CRIPTO\_ERRO\_SEM\_LETRAS}, evitando divis\~ao por zero. Para $N > 0$, a frequ\^encia percentual observada de cada letra $j \in \{0, 1, \dots, 25\}$ no texto cifrado \'e dada por:
+\[
+O_j^{\%} = \frac{\texttt{contagem}[j] \cdot 100{,}0}{N}.
+\]
+
+Em seguida, \texttt{criptoanalise\_exibir\_tabela} imprime no terminal uma tabela formatada lado a lado contendo a letra, o n\'umero absoluto de ocorr\^encias, o percentual obtido no texto cifrado e o percentual de refer\^encia da l\'ingua portuguesa definido na especifica\c{c}\~ao do trabalho.
+
+\subsection{M\'etodo Estat\'istico Escolhido: Teste Qui-Quadrado ($\chi^2$)}
+Para identificar a chave $k \in \{0, 1, \dots, 25\}$ mais prov\'avel, optou-se pelo \textbf{teste Qui-quadrado de ader\^encia ($\chi^2$)} em vez da dist\^ancia euclidiana simples. Se uma mensagem em portugu\^es foi cifrada com deslocamento $k$, ent\~ao a $i$-\'esima letra do alfabeto original ($i \in \{0, \dots, 25\}$) aparece no texto cifrado na posi\c{c}\~ao $(i + k) \bmod 26$. Logo, a estat\'istica $\chi^2(k)$ compara a distribui\c{c}\~ao observada rotacionada por $k$ contra a distribui\c{c}\~ao esperada $P_i$ da l\'ingua portuguesa:
+\[
+\chi^2(k) = \sum_{i=0}^{25} \frac{\left(O_{(i + k) \bmod 26}^{\%} - P_i\right)^2}{P_i}.
+\]
+
+A escolha pelo $\chi^2$ deve-se \`a pondera\c{c}\~ao pelo inverso da frequ\^encia esperada ($1 / P_i$). Na dist\^ancia euclidiana simples, erros pequenos em letras muito frequentes (como \texttt{a} com $14{,}63\%$ e \texttt{e} com $12{,}57\%$) possuem o mesmo peso absoluto que a presen\c{c}a an\^omala de letras rar\'issimas em portugu\^es (como \texttt{w} e \texttt{y} com $0{,}01\%$, ou \texttt{k} com $0{,}02\%$). No teste $\chi^2$, qualquer chave candidata $k$ que mapeie vogais frequentes do texto cifrado sobre \texttt{w}, \texttt{y} ou \texttt{k} sofre penaliza\c{c}\~ao quadr\'atica severa devido ao denominador reduzido, aumentando significativamente a separa\c{c}\~ao entre a chave verdadeira e as demais candidatas.
+
+A chave estimada (\textit{chute}) \'e aquela que minimiza a estat\'istica:
+\[
+\hat{k} = \arg\min_{k \in \{0, \dots, 25\}} \chi^2(k),
+\]
+sendo exibida imediatamente ap\'os a tabela de frequ\^encias junto ao seu valor de erro $\chi^2$.
+
+\subsection{An\'alise de Complexidade}
+Seja $n$ o comprimento em caracteres do texto cifrado e $\Sigma = 26$ o tamanho do alfabeto ASCII considerado:
+\begin{itemize}
+    \item \textbf{Contagem de frequ\^encias:} percorre o texto uma \'unica vez em $\mathcal{O}(n)$ e normaliza as $\Sigma$ entradas em $\mathcal{O}(\Sigma)$.
+    \item \textbf{Avalia\c{c}\~ao $\chi^2$ e ordena\c{c}\~ao:} avalia as $\Sigma$ chaves candidatas realizando um somat\'orio de $\Sigma$ termos para cada chave, em tempo $\mathcal{O}(\Sigma^2)$, seguido de ordena\c{c}\~ao por inser\c{c}\~ao das $\Sigma$ candidatas em $\mathcal{O}(\Sigma^2)$.
+    \item \textbf{Complexidade total:} como $\Sigma = 26$ \'e uma constante pequena ($26^2 = 676$ opera\c{c}\~oes elementares), a complexidade assint\'otica de tempo \'e $\mathcal{O}(n + \Sigma^2) = \mathcal{O}(n)$, e a complexidade de espa\c{c}o auxiliar \'e $\mathcal{O}(\Sigma) = \mathcal{O}(1)$.
+\end{itemize}
+
+\subsection{An\'alise de Acerto e Erro em Textos Curtos vs. Longos}
+A precis\~ao da an\'alise de frequ\^encia depende diretamente da representatividade estat\'istica da amostra de texto cifrado em rela\c{c}\~ao \`a l\'ingua portuguesa:
+\begin{itemize}
+    \item \textbf{Textos longos e m\'edios:} \`a medida que o n\'umero de letras $N$ cresce, as frequ\^encias emp\'iricas convergem para as m\'edias do idioma. Nos testes realizados com \texttt{texto\_medio\_pt.txt} ($229$ letras) e \texttt{texto\_longo\_pt.txt} ($1019$ letras), o m\'etodo atingiu \textbf{100\% de acerto (25/25 chaves)} no chute principal. No texto longo, o erro $\chi^2$ da chave correta situou-se em $7{,}36$, enquanto a segunda melhor candidata obteve $563{,}34$, evidenciando margem ampla e segura de separa\c{c}\~ao.
+    \item \textbf{Textos curtos com distribui\c{c}\~ao t\'ipica:} mesmo em frases pequenas contendo vogais representativas (\texttt{texto\_curto\_pt.txt}, $24$ letras: \textit{``Bom dia, cafe quente e pao hoje!''}), a penaliza\c{c}\~ao sobre letras raras manteve acerto de \textbf{25/25 chaves (100\%)}, embora com erro $\chi^2$ mais elevado ($97{,}43$ contra $428{,}48$ da segunda colocada).
+    \item \textbf{Textos muito curtos ou estatisticamente enviesados:} quando o texto possui pouqu\'issimas letras e aus\^encia das vogais mais comuns (\texttt{texto\_extremo\_curto.txt}, $8$ letras: \textit{``Luz do sol''}, sem \texttt{'a'} nem \texttt{'e'}), a amostra diverge fortemente do perfil m\'edio do portugu\^es. Nesse cen\'ario extremo, o palpite \'unico (\textit{Top-1}) falhou em \textbf{0/25 chaves (0\%)}, deslocando o m\'inimo de $\chi^2$ para chaves que alinhavam as letras \texttt{'l'} e \texttt{'o'} (mais repetidas na frase) sobre \texttt{'a'} e \texttt{'e'}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparativo de acur\'acia da criptoan\'alise por tamanho de texto (chaves $1$ a $25$).}
+\label{tab:acuracia_criptoanalise}
+\vspace{0.2cm}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Conjunto de Teste} & \textbf{Letras ($N$)} & \textbf{Acerto Top-1} & \textbf{Acerto no Top-3} \\
+\hline
+Muito curto (\texttt{texto\_extremo\_curto.txt}) & 8    & 0/25 (0{,}0\%)   & 25/25 (100{,}0\%) \\
+\hline
+Curto (\texttt{texto\_curto\_pt.txt})           & 24   & 25/25 (100{,}0\%) & 25/25 (100{,}0\%) \\
+\hline
+M\'edio (\texttt{texto\_medio\_pt.txt})         & 229  & 25/25 (100{,}0\%) & 25/25 (100{,}0\%) \\
+\hline
+Longo (\texttt{texto\_longo\_pt.txt})           & 1019 & 25/25 (100{,}0\%) & 25/25 (100{,}0\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Extra: Ranking Top 3 Chaves e Pr\'evia de Texto}
+Para mitigar falhas em textos muito curtos ou at\'ipicos, implementou-se a exibi\c{c}\~ao das \textbf{3 chaves candidatas com menor erro $\chi^2$} acompanhadas de uma pr\'evia das primeiras palavras descriptografadas (at\'e $72$ caracteres, reutilizando \texttt{cifra\_descriptografar} do m\'odulo \texttt{cifra}).
+
+Conforme observado na Tabela~\ref{tab:acuracia_criptoanalise}, mesmo no cen\'ario extremo de apenas $8$ letras em que o \textit{Top-1} errou todas as chaves, a chave verdadeira figurou entre as 3 melhores (\textit{Top-3}) em \textbf{100\% dos casos (25/25)}. A pr\'evia visual permite que o operador humano valide instantaneamente qual candidata produz texto intelig\'ivel em portugu\^es, conforme ilustrado no exemplo abaixo para texto longo com chave aleat\'oria $21$:
+
+\begin{lstlisting}[caption={Trecho da saida de criptoanalise com tabela, chute e Ranking Top 3.}]
+=== Resultado da Criptoanalise (Metodo Qui-Quadrado) ===
+Chute da chave utilizada: 21 (erro chi2 = 7.36)
+
+--- Ranking Top 3 Chaves Candidatas + Previa de Texto ---
+  #1 | Chave: 21 | Erro chi2:     7.36 | Previa: "A criptografia classica desempenhou um papel fundamental ao longo da..."
+  #2 | Chave:  6 | Erro chi2:   563.34 | Previa: "P rgxeidvgpuxp raphhxrp sthtbetcwdj jb epeta ujcspbtcipa pd adcvd sp..."
+  #3 | Chave: 20 | Erro chi2:   603.42 | Previa: "B dsjquphsbgjb dmbttjdb eftfnqfoipv vn qbqfm gvoebnfoubm bp mpohp eb..."
+------------------------------------------------------------
+Chave utilizada: 21 (deslocamento efetivo: 21)
+\end{lstlisting}
