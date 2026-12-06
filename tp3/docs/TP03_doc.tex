@@ -19,7 +19,6 @@
 \setlength{\parskip}{0pt}
 
 \usepackage{graphicx}
-\usepackage{graphicx}
 \graphicspath{{./}{prints/}}
 % Figura de captura de tela: largura relativa e altura limitada (prints altos).
 \newcommand{\printfig}[4]{%
@@ -163,16 +162,16 @@
 % =========================================================================
 \section{Introdução}
 
-Este relatório apresenta o desenvolvimento, a análise teórica e os resultados experimentais referentes à implementação da \textbf{Tarefa A (Casamento Exato de Padrões)} do Trabalho Prático 3 da disciplina de \textbf{Projeto e Análise de Algoritmos (PAA)}, ministrada na Universidade Federal de Viçosa (UFV) --- Campus Florestal.
+Este relatório apresenta o desenvolvimento, a análise teórica e os resultados experimentais referentes às implementações da \textbf{Tarefa A (Casamento Exato de Padrões)} e da \textbf{Tarefa B (Criptografia por Cifra de Deslocamento e Criptoanálise)} do Trabalho Prático 3 da disciplina de \textbf{Projeto e Análise de Algoritmos (PAA)}, ministrada na Universidade Federal de Viçosa (UFV) --- Campus Florestal.
 
-O objetivo desta etapa é implementar a busca exata de padrões em cadeias de caracteres na linguagem C (padrão C99) utilizando os algoritmos \textbf{Boyer-Moore-Horspool (BMH)} e \textbf{Boyer-Moore (BM)}, juntamente com a interface de leitura de arquivos e padrões, o menu de execução, o sistema de compilação (\texttt{Makefile}) e os casos de teste para medição de desempenho. O contrato de funções foi definido em conjunto para permitir a integração com o algoritmo \textbf{Boyer-Moore (BM)}.
+Na \textbf{Tarefa A}, o objetivo é implementar a busca exata de padrões em cadeias de caracteres na linguagem C (padrão C99) utilizando os algoritmos \textbf{Boyer-Moore-Horspool (BMH)} e \textbf{Boyer-Moore (BM)}, juntamente com a interface de leitura de arquivos e padrões, o menu de execução, o sistema de compilação (\texttt{Makefile}) e os casos de teste para medição de desempenho. Na \textbf{Tarefa B}, o foco é o desenvolvimento de um sistema modular em C99 para cifragem e decifragem de arquivos por deslocamento (incluindo chave aleatória e a extensão polialfabética de Vigenère), bem como a quebra automática da cifra por análise de frequência e teste Qui-quadrado ($\chi^2$) com base na distribuição de letras da língua portuguesa.
 
 % =========================================================================
 % 2. VISÃO GERAL DA SOLUÇÃO
 % =========================================================================
 \section{Visão geral da solução}
 
-O projeto foi organizado de forma modular em C99, separando cabeçalhos públicos (\texttt{include/}), implementações (\texttt{src/}), casos e testes unitários (\texttt{testes/}) e documentação (\texttt{docs/}). A compilação é automatizada por um \texttt{Makefile} multiplataforma (Windows com MinGW-w64 e Linux) utilizando as flags \texttt{-Wall -Wextra -std=c99 -O2 -Iinclude}.
+O projeto foi organizado de forma modular em C99, separando cabeçalhos públicos (\texttt{include/}), implementações (\texttt{src/}), casos e testes unitários (\texttt{testes/}) e documentação (\texttt{docs/}), conforme ilustrado na Figura~\ref{fig:estrutura} para o módulo da Tarefa A. A compilação é automatizada por um \texttt{Makefile} multiplataforma (Windows com MinGW-w64 e Linux) utilizando as flags \texttt{-Wall -Wextra -std=c99 -O2 -Iinclude}.
 
 \begin{figure}[htbp]
     \centering
@@ -220,7 +219,7 @@ make analise      # imprime a contagem de comparacoes (extra) de todos os casos
 make clean        # remove executaveis e objetos
 \end{lstlisting}
 
-O programa pode ser usado de duas formas. Sem argumentos (\texttt{./tp3}), abre o menu interativo, no qual o usuário informa o nome do arquivo de texto e o padrão (Figuras~\ref{fig:print_menu} e~\ref{fig:print_padrao_digitado}) e escolhe o algoritmo; os passos são: (1) carregar o texto, (2) digitar o padrão e (3) buscar com BMH, BM ou comparando os dois. Com argumentos, roda direto, sem menu:
+O programa pode ser usado de duas formas. Sem argumentos (\texttt{./tp3}), abre o menu interativo, no qual o usuário informa o nome do arquivo de texto e o padrão (Figuras~\ref{fig:print_menu} e~\ref{fig:print_padrao_digitado}) e escolhe o algoritmo; os passos são: (1) carregar o texto, (2) digitar o padrão e (3) buscar com BMH, BM ou comparando os dois. Com argumentos, executa diretamente, sem menu:
 
 \begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,breaklines=true]
 ./tp3 -t <arquivo_texto> -p <padrao> -a <bmh|bm|ambos>
@@ -536,7 +535,7 @@ Esta seção mostra a execução real do programa. Todas as capturas foram feita
 
 \printfig{print_sem_ocorrencia.png}{0.55}{Caso \texttt{pt\_ausente}: padrão inexistente no texto, com 0 ocorrências nos dois algoritmos.}{fig:print_sem_ocorrencia}
 
-\printfig{\detokenize{print_sobreposição.png}}{0.55}{Caso \texttt{sobreposto}: 7 ocorrências com sobreposição, idênticas em BMH e BM.}{fig:print_sobreposicao}
+\printfig{print_sobreposicao.png}{0.55}{Caso \texttt{sobreposto}: 7 ocorrências com sobreposição, idênticas em BMH e BM.}{fig:print_sobreposicao}
 
 \printfig{print_erro_amigavel.png}{0.65}{Tratamento de erro: busca solicitada sem texto carregado, com mensagem explicativa e retorno ao menu.}{fig:print_erro_amigavel}
 
@@ -725,6 +724,23 @@ Os tempos da seção anterior dependem da máquina, do compilador e do ruído de
 Em conjunto, a análise mostra que a diferença de desempenho entre os dois algoritmos é, essencialmente, uma diferença no \emph{número de comparações evitadas} pelo bom sufixo: nula em textos naturais de alfabeto grande, significativa em alfabetos pequenos e decisiva em entradas repetitivas.
 
 \subsection{Screenshots da Tarefa B}
+
+\paragraph{Criptografia e descriptografia com chave inteira (César).} A Figura~\ref{fig:print_b_menu_cifrar} apresenta o menu interativo da Tarefa B e a execução da opção 1 sobre o arquivo \texttt{testes/texto\_teste\_pt.txt} com chave $x = 22$. Observa-se a conversão automática de $18$ caracteres acentuados para ASCII antes da cifragem, a gravação em \texttt{resultado.txt} e a exibição do texto cifrado junto à chave utilizada. Na sequência, a Figura~\ref{fig:print_b_decifrar} mostra a opção 2 aplicada sobre \texttt{resultado.txt} com a mesma chave $x = 22$, recuperando integralmente o texto original em \texttt{descriptografia.txt}.
+
+\printfig{print_b_menu_cifrar.png}{0.88}{Menu principal da Tarefa B e execução da opção 1 (criptografia de César com chave $22$ e normalização de $18$ acentos).}{fig:print_b_menu_cifrar}
+
+\printfig{print_b_decifrar.png}{0.88}{Execução da opção 2 (descriptografia de César com chave $22$), recuperando o texto original em \texttt{descriptografia.txt}.}{fig:print_b_decifrar}
+
+\paragraph{Chave aleatória e criptoanálise por frequência.} A Figura~\ref{fig:print_b_aleatorio_analise} ilustra a opção 3 aplicada ao arquivo \texttt{testes/texto\_curto\_pt.txt} ($24$ letras). Após salvar e exibir o texto cifrado em \texttt{analise.txt}, o programa imprime a tabela completa de ocorrências e percentuais comparados ao padrão da língua portuguesa, exibe o palpite principal pelo método Qui-quadrado ($\chi^2 = 97{,}43$, chave $3$), o \textit{ranking Top-3} com prévia do texto decifrado e, ao final, confirma a chave real utilizada ($3$).
+
+\printfig{print_b_aleatorio_analise.png}{0.82}{Execução da opção 3: cifragem com chave aleatória, tabela de frequências, palpite $\chi^2$, \textit{ranking Top-3} com prévia e exibição da chave real ($3$).}{fig:print_b_aleatorio_analise}
+
+\paragraph{Extra: Cifra Polialfabética de Vigenère.} As Figuras~\ref{fig:print_b_vigenere_cifrar} e~\ref{fig:print_b_vigenere_decifrar} demonstram as opções extras 4 e 5 usando a palavra-chave textual \texttt{teste} sobre \texttt{testes/texto\_curto\_pt.txt}. A opção 4 gera o arquivo cifrado \texttt{resultado3.txt} e a opção 5 o decifra em \texttt{descriptografia2.txt}, restaurando a frase original ``\texttt{Bom dia, cafe quente e pao hoje!}''.
+
+\printfig{print_b_vigenere_cifrar.png}{0.58}{Opção 4 (extra): criptografia polialfabética de Vigenère com a palavra-chave \texttt{teste}.}{fig:print_b_vigenere_cifrar}
+
+\printfig{print_b_vigenere_decifrar.png}{0.58}{Opção 5 (extra): descriptografia de Vigenère com a palavra-chave \texttt{teste}, restaurando o texto original.}{fig:print_b_vigenere_decifrar}
+
 \subsection{Resultados do chute de chave}
 Os testes da criptoanálise foram executados sobre quatro conjuntos de textos em português de comprimentos variados (para todas as $25$ chaves não triviais), cujos resultados constam na Tabela~\ref{tab:acuracia_criptoanalise}:
 
@@ -781,7 +797,9 @@ Além dos requisitos obrigatórios da Tarefa B, foram implementados os seguintes
 % =========================================================================
 \section{Conclusão}
 
-O desenvolvimento da Tarefa A do Trabalho Prático 3 permitiu aplicar na prática conceitos de processamento de cadeias em C. A implementação do algoritmo Boyer-Moore-Horspool demonstrou como uma heurística baseada apenas no último caractere da janela alcança desempenho linear com constante reduzida para textos naturais e alfabetos amplos, ao mesmo tempo em que os testes em DNA e em cadeias repetitivas evidenciaram suas limitações assintóticas no pior caso ($\Theta(n \cdot m)$). A implementação do Boyer-Moore completo, com as heurísticas do mau caractere e do bom sufixo, mostrou o outro lado do compromisso: o pré-processamento é mais elaborado, mas o algoritmo se mantém linear nos casos patológicos que degradam o BMH (cerca de $42$ vezes mais rápido em $\text{a}^n$ contra $\text{b}\,\text{a}^{63}$ com $n = 200$ kB, e com a vantagem crescendo com $m$ nas séries de pior caso) e é mais rápido em alfabetos pequenos com padrões longos. Em textos de alfabeto amplo e padrão curto, a diferença entre os dois é pequena e o BMH, por ser mais simples, é suficiente.
+O desenvolvimento do Trabalho Prático 3 permitiu aplicar na prática conceitos fundamentais de processamento de cadeias e criptografia clássica em C. Na \textbf{Tarefa A}, a implementação do algoritmo Boyer-Moore-Horspool demonstrou como uma heurística baseada apenas no último caractere da janela alcança desempenho linear com constante reduzida para textos naturais e alfabetos amplos, ao mesmo tempo em que os testes em DNA e em cadeias repetitivas evidenciaram suas limitações assintóticas no pior caso ($\Theta(n \cdot m)$). A implementação do Boyer-Moore completo, com as heurísticas do mau caractere e do bom sufixo, mostrou o outro lado do compromisso: o pré-processamento é mais elaborado, mas o algoritmo se mantém linear nos casos patológicos que degradam o BMH (cerca de $42$ vezes mais rápido em $\text{a}^n$ contra $\text{b}\,\text{a}^{63}$ com $n = 200$ kB, e com a vantagem crescendo com $m$ nas séries de pior caso) e é mais rápido em alfabetos pequenos com padrões longos. Em textos de alfabeto amplo e padrão curto, a diferença entre os dois é pequena e o BMH, por ser mais simples, é suficiente.
+
+Na \textbf{Tarefa B}, a construção modular entre entrada/saída, motor de cifra e criptoanálise possibilitou validar tanto a cifragem monoalfabética (César) quanto a polialfabética (Vigenère) com complexidade linear $\mathcal{O}(n)$. Os experimentos de criptoanálise por teste Qui-quadrado ($\chi^2$) comprovaram que textos suficientemente longos em português ($N \ge 24$ letras nos casos testados) permitem recuperar a chave secreta com $100\%$ de acerto no palpite principal (\textit{Top-1}), enquanto textos extremamente curtos ($8$ letras) dependem do \textit{ranking Top-3} para manter a chave correta entre as primeiras candidatas. Assim, evidenciou-se na prática a fragilidade da cifra de deslocamento frente à análise estatística e a vantagem de segurança trazida pela expansão do espaço de chaves na cifra de Vigenère.
 
 % =========================================================================
 % 8. REFERÊNCIAS
@@ -792,6 +810,8 @@ O desenvolvimento da Tarefa A do Trabalho Prático 3 permitiu aplicar na prátic
     \item HORSPOOL, R. N. \textit{Practical fast searching in strings}. Software: Practice and Experience, v. 10, n. 6, p. 501--506, 1980.
     \item BOYER, R. S.; MOORE, J. S. \textit{A fast string searching algorithm}. Communications of the ACM, v. 20, n. 10, p. 762--772, 1977.
     \item CORMEN, T. H. et al. \textit{Algoritmos: Teoria e Prática}. 3. ed. Rio de Janeiro: Elsevier, 2012. Capítulo 32 (Correspondência de Cadeias).
+    \item WIKIPÉDIA. \textit{Frequência de letras} (tabela de frequências percentuais da língua portuguesa). Disponível em: \url{https://pt.wikipedia.org/wiki/Frequ%C3%AAncia_de_letras}. Acesso em: 6 dez. 2026.
+    \item STALLINGS, W. \textit{Criptografia e Segurança de Redes: Princípios e Práticas}. 6. ed. São Paulo: Pearson, 2015. Capítulo 2 (Técnicas Clássicas de Criptografia).
 \end{enumerate}
 
 \end{document}
