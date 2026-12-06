@@ -1,0 +1,30 @@
+\section{Arquitetura, Entrada/Sa\'ida e Infraestrutura (Integrante 1)}
+
+\subsection{Arquitetura Modular da Tarefa B}
+A solu\c{c}\~ao da Tarefa B foi organizada de forma modular em C (padr\~ao C99), separando responsabilidades em cabe\c{c}alhos p\'ublicos (\texttt{include/}) e implementa\c{c}\~oes (\texttt{src/}):
+\begin{itemize}
+    \item \textbf{M\'odulo de I/O e Normaliza\c{c}\~ao (\texttt{io.h} / \texttt{io.c}):} respons\'avel pela leitura integral de arquivos de texto para a mem\'oria (\textit{Heap}), grava\c{c}\~ao segura dos resultados em disco, exibi\c{c}\~ao formatada no terminal, leitura defensiva de entradas do usu\'ario e normaliza\c{c}\~ao de caracteres UTF-8 acentuados para ASCII;
+    \item \textbf{Motor da Cifra (\texttt{cifra.h} / \texttt{cifra.c}):} respons\'avel pelas transforma\c{c}\~oes da cifra de C\'esar, gera\c{c}\~ao de chave aleat\'oria e cifra polialfab\'etica de Vigen\`ere;
+    \item \textbf{M\'odulo de Criptoan\'alise:} respons\'avel pela contagem de frequ\^encias percentuais e estimativa estat\'istica da chave no modo aleat\'orio;
+    \item \textbf{Orquestrador e Interface (\texttt{main.c}):} integra os m\'odulos por meio de um menu interativo no terminal e de uma interface direta via linha de comando (\texttt{argc}/\texttt{argv}).
+\end{itemize}
+
+\subsection{Manipula\c{c}\~ao de Arquivos e Gerenciamento de Mem\'oria}
+Para garantir portabilidade entre Windows e Linux sem distor\c{c}\~oes de quebras de linha (\texttt{\textbackslash r\textbackslash n} vs.\ \texttt{\textbackslash n}), a leitura e a escrita s\~ao feitas em modo bin\'ario (\texttt{"rb"} e \texttt{"wb"}):
+\begin{itemize}
+    \item \textbf{\texttt{io\_ler\_arquivo}:} determina o tamanho exato do arquivo com \texttt{fseek}/\texttt{ftell}, rejeita arquivos inexistentes ou vazios (\texttt{IO\_ERRO\_ARQUIVO} / \texttt{IO\_ERRO\_VAZIO}), aloca dinamicamente $n + 1$ bytes na \textit{Heap} com \texttt{malloc}, carrega o conte\'udo via \texttt{fread} e adiciona o terminador nulo \texttt{'\textbackslash 0'}.
+    \item \textbf{\texttt{io\_gravar\_arquivo}:} grava exatamente $n$ bytes no arquivo de destino com \texttt{fwrite} e verifica o fechamento do fluxo, liberando os ponteiros alocados ao t\'ermino de cada opera\c{c}\~ao em \texttt{main.c}.
+    \item \textbf{\texttt{io\_exibir\_texto}:} imprime o conte\'udo resultante na tela acompanhado do t\'itulo da opera\c{c}\~ao e da contagem de bytes, atendendo \`a exig\^encia de exibir e salvar cada resultado.
+\end{itemize}
+A complexidade da leitura, grava\c{c}\~ao e exibi\c{c}\~ao \'e linear no tamanho do texto: $\mathcal{O}(n)$ em tempo e $\mathcal{O}(n)$ em espa\c{c}o para o armazenamento do texto em mem\'oria.
+
+\subsection{Interface de Menu e Automa\c{c}\~ao via Makefile}
+O arquivo \texttt{src/main.c} disponibiliza um menu interativo com seis op\c{c}\~oes principais: (1) criptografar com C\'esar (chave $x$), (2) descriptografar com C\'esar (chave $x$), (3) modo de chave aleat\'oria com an\'alise de frequ\^encia e exibi\c{c}\~ao da chave real, (4) criptografar com Vigen\`ere, (5) descriptografar com Vigen\`ere e (6) alternar a normaliza\c{c}\~ao de acentos. Todas as entradas de teclado utilizam \texttt{fgets} e \texttt{strtol} (\texttt{io\_ler\_linha} e \texttt{io\_ler\_inteiro}), evitando falhas de buffer comuns em \texttt{scanf}.
+
+O \texttt{Makefile} compila o projeto com \texttt{-Wall -Wextra -std=c99 -Iinclude} sem advert\^encias, detecta automaticamente o sistema operacional (Windows/MinGW ou Linux) e inclui os alvos \texttt{all}, \texttt{test}, \texttt{run} e \texttt{clean}. Al\'em disso, usa detec\c{c}\~ao autom\'atica (\texttt{wildcard}) para incorporar \texttt{src/criptoanalise.c} com a flag \texttt{-DTEM\_CRIPTOANALISE} sem necessidade de alterar manualmente as regras de compila\c{c}\~ao.
+
+\subsection{Extras: Normaliza\c{c}\~ao de Acentos e Execu\c{c}\~ao via Linha de Comando}
+\begin{itemize}
+    \item \textbf{Normaliza\c{c}\~ao de Acentos (\texttt{io\_normalizar\_acentos}):} textos em portugu\^es codificados em UTF-8 representam vogais acentuadas e o cedilha (\texttt{\'a, \`a, \^a, \~a, \'e, \^e, \'i, \'o, \^o, \~o, \'u, \c{c}}, e respectivas mai\'usculas) em sequ\^encias de dois bytes iniciadas por \texttt{0xC3}. Como o motor da cifra opera estritamente no alfabeto ASCII (\texttt{'A'..'Z'} e \texttt{'a'..'z'}), caracteres UTF-8 passariam intactos sem cifragem, distorcendo tanto o sigilo quanto a contagem de frequ\^encias. A fun\c{c}\~ao percorre a cadeia em $\mathcal{O}(n)$, remove eventual marcador BOM UTF-8 (\texttt{0xEF 0xBB 0xBF}) e converte cada letra acentuada para sua equivalente ASCII (\textit{in-place}), informando a quantidade de substitui\c{c}\~oes realizadas.
+    \item \textbf{Execu\c{c}\~ao via Linha de Comando (\texttt{argc}/\texttt{argv}):} al\'em do menu interativo, o execut\'avel \texttt{tp3\_b} aceita argumentos diretos (\texttt{-c}, \texttt{-d}, \texttt{-a}, \texttt{-vc}, \texttt{-vd}, \texttt{--sem-normalizar} e \texttt{--help}), agilizando testes em lote e scripts de valida\c{c}\~ao.
+\end{itemize}

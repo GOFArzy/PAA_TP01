@@ -1,0 +1,3 @@
+A criptografia clássica é uma área fascinante da Ciência da Computação.
+Em textos escritos em língua portuguesa, vogais como á, é, í, ó, ú e a letra ç aparecem com alta frequência.
+Com a normalização para ASCII antes da cifragem, preservamos todas as palavras na análise estatística!
