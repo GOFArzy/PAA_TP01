@@ -454,10 +454,52 @@ A Tarefa A foi feita em dupla, de forma colaborativa, e cada parte foi revisada 
 \section{Tarefa B --- Cifra de deslocamento}
 
 \subsection{Visão geral e estrutura}
+A Tarefa B foi desenvolvida no diretório \texttt{tp3/B/} em C99, mantendo separação modular entre manipulação de arquivos, motor criptográfico e criptoanálise:
+\begin{itemize}
+    \item \textbf{Entrada/Saída e Infraestrutura (\texttt{io.h}, \texttt{io.c}, \texttt{main.c}, \texttt{Makefile}):} implementados por Pedro Mendes Gonzaga, compreendendo leitura integral de arquivos em memória (\textit{Heap}), gravação segura em disco, exibição no terminal, menu interativo, normalização de acentos UTF-8 para ASCII e execução direta via linha de comando (\texttt{argc}/\texttt{argv});
+    \item \textbf{Motor da Cifra e Chave Aleatória (\texttt{cifra.h}, \texttt{cifra.c}):} implementados por Otávio Soares Pedroso, compreendendo a cifra de César com normalização modular de chaves, geração de chave aleatória e a cifra polialfabética de Vigenère (extra);
+    \item \textbf{Criptoanálise (\texttt{criptoanalise.h}, \texttt{criptoanalise.c}):} implementada por Gabriel Marcus de Oliveira Felix, compreendendo contagem de frequências percentuais, comparação estatística por Qui-quadrado ($\chi^2$), chute da chave e Ranking Top 3 com prévia (extra).
+\end{itemize}
+
+O \texttt{Makefile} compila o executável principal \texttt{tp3\_b} e as suítes unitárias (\texttt{teste\_cifra}, \texttt{teste\_io} e \texttt{teste\_criptoanalise}) com \texttt{-Wall -Wextra -std=c99 -Iinclude}, detectando automaticamente o módulo de criptoanálise via \texttt{wildcard} (\texttt{-DTEM\_CRIPTOANALISE}).
+
 \subsection{Criptografia e descriptografia com chave inteira}
+A cifra de César é uma cifra de substituição monoalfabética baseada em aritmética modular sobre o alfabeto latino de $m = 26$ letras. Cada caractere alfabético ASCII $c$ é mapeado para um índice inteiro $p \in \{0, 1, \dots, 25\}$ relativo à sua base (\texttt{'A'} para maiúsculas e \texttt{'a'} para minúsculas): $p = c - \text{base}$.
+
+Dado um deslocamento inteiro qualquer $x \in \mathbb{Z}$ (positivo, negativo ou com $|x| \ge 26$), define-se o deslocamento normalizado $s \in \{0, 1, \dots, 25\}$ como:
+\[
+s = ((x \bmod 26) + 26) \bmod 26.
+\]
+Na implementação em C (\texttt{cifra\_normalizar\_deslocamento}), calcula-se $s = x \bmod 26$ e, caso $s < 0$, soma-se $26$, evitando estouro de inteiro (\textit{signed overflow}) mesmo para extremos como \texttt{INT\_MIN}. As funções de criptografia e descriptografia aplicam:
+\[
+E_s(p) = (p + s) \bmod 26, \qquad D_s(q) = (q + (26 - s)) \bmod 26,
+\]
+preservando a caixa da letra original e mantendo inalterados caracteres não alfabéticos (espaços, dígitos, quebras de linha e pontuação). Ambas operam em tempo $\mathcal{O}(n)$ e espaço auxiliar $\mathcal{O}(1)$ (com suporte a execução \textit{in-place}).
+
 \subsection{Chave aleatória e tabela de frequências}
+No modo de chave aleatória, a semente é inicializada uma única vez com \texttt{srand((unsigned int)time(NULL))} e sorteia-se uma chave $k \in [1, 25]$ por meio de $k = (\texttt{rand()} \bmod 25) + 1$, evitando o deslocamento nulo ($0$). Ao término da execução, o programa grava o texto cifrado em disco, exibe o resultado na tela e imprime explicitamente a chave real utilizada (\texttt{cifra\_exibir\_chave\_utilizada}).
+
+Para a análise de frequências, o módulo \texttt{criptoanalise} conta quantas vezes cada letra ASCII (\texttt{'A'}--\texttt{'Z'} e \texttt{'a'}--\texttt{'z'}) aparece no texto cifrado, ignorando espaços, quebras de linha, dígitos e pontuação no cálculo percentual:
+\[
+O_j^{\%} = \frac{\texttt{contagem}[j] \cdot 100{,}0}{N}, \qquad j \in \{0, \dots, 25\}.
+\]
+Em seguida, \texttt{criptoanalise\_exibir\_tabela} imprime uma tabela formatada lado a lado com a letra, as ocorrências absolutas, o percentual observado e o percentual de referência da língua portuguesa.
+
 \subsection{Chute da chave por frequências}
+Para estimar a chave $k \in \{0, \dots, 25\}$, utilizou-se o \textbf{teste Qui-quadrado de aderência ($\chi^2$)}, que compara a distribuição observada rotacionada por $k$ contra a distribuição esperada $P_i$ do português:
+\[
+\chi^2(k) = \sum_{i=0}^{25} \frac{\left(O_{(i + k) \bmod 26}^{\%} - P_i\right)^2}{P_i}, \qquad \hat{k} = \arg\min_{k \in \{0, \dots, 25\}} \chi^2(k).
+\]
+A ponderação pelo inverso da frequência esperada ($1/P_i$) penaliza severamente chaves que alinham letras frequentes sobre letras raras em português (como \texttt{w}, \texttt{y} e \texttt{k}), aumentando a separação estatística em relação às chaves incorretas. A complexidade é $\mathcal{O}(n + \Sigma^2) = \mathcal{O}(n)$ em tempo e $\mathcal{O}(1)$ em espaço auxiliar ($\Sigma = 26$).
+
 \subsection{Interface da Tarefa B}
+O módulo de I/O (\texttt{src/io.c}) realiza leitura e gravação em modo binário (\texttt{"rb"} e \texttt{"wb"}) para preservar quebras de linha de forma portável entre Windows e Linux:
+\begin{itemize}
+    \item \texttt{io\_ler\_arquivo}: obtém o tamanho do arquivo com \texttt{fseek}/\texttt{ftell}, rejeita arquivos inexistentes ou vazios (\texttt{IO\_ERRO\_ARQUIVO}, \texttt{IO\_ERRO\_VAZIO}), aloca $n + 1$ bytes na \textit{Heap} com \texttt{malloc} e carrega todo o conteúdo via \texttt{fread};
+    \item \texttt{io\_gravar\_arquivo} e \texttt{io\_exibir\_texto}: gravam exatamente $n$ bytes no arquivo de saída e exibem o texto resultante no terminal com contagem de bytes;
+    \item \texttt{io\_ler\_linha} e \texttt{io\_ler\_inteiro}: utilizam \texttt{fgets} e \texttt{strtol}, evitando problemas de buffer residual comuns em \texttt{scanf}.
+\end{itemize}
+O arquivo \texttt{src/main.c} disponibiliza um menu interativo com seis opções (César criptografar/descriptografar, modo chave aleatória, Vigenère criptografar/descriptografar e alternância da normalização UTF-8 $\to$ ASCII), além de interface direta por linha de comando (\texttt{-c}, \texttt{-d}, \texttt{-a}, \texttt{-vc}, \texttt{-vd}, \texttt{--sem-normalizar} e \texttt{-h}).
 
 % =========================================================================
 % 5. TESTES E RESULTADOS
@@ -684,6 +726,30 @@ Em conjunto, a análise mostra que a diferença de desempenho entre os dois algo
 
 \subsection{Screenshots da Tarefa B}
 \subsection{Resultados do chute de chave}
+Os testes da criptoanálise foram executados sobre quatro conjuntos de textos em português de comprimentos variados (para todas as $25$ chaves não triviais), cujos resultados constam na Tabela~\ref{tab:acuracia_criptoanalise}:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparativo de acurácia da criptoanálise por tamanho de texto (chaves $1$ a $25$).}
+\label{tab:acuracia_criptoanalise}
+\vspace{0.2cm}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Conjunto de Teste} & \textbf{Letras ($N$)} & \textbf{Acerto Top-1} & \textbf{Acerto no Top-3} \\
+\hline
+Muito curto (\texttt{texto\_extremo\_curto.txt}) & 8    & 0/25 (0{,}0\%)    & 25/25 (100{,}0\%) \\
+\hline
+Curto (\texttt{texto\_curto\_pt.txt})           & 24   & 25/25 (100{,}0\%) & 25/25 (100{,}0\%) \\
+\hline
+Médio (\texttt{texto\_medio\_pt.txt})           & 229  & 25/25 (100{,}0\%) & 25/25 (100{,}0\%) \\
+\hline
+Longo (\texttt{texto\_longo\_pt.txt})           & 1019 & 25/25 (100{,}0\%) & 25/25 (100{,}0\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+Nos textos curto, médio e longo, o palpite principal (\textit{Top-1}) atingiu \textbf{100\% de acerto} (com erro $\chi^2 = 7{,}36$ contra $563{,}34$ da segunda melhor candidata no texto longo). Apenas no caso extremo de $8$ letras sem vogais comuns (\texttt{'a'}, \texttt{'e'}) o \textit{Top-1} falhou, mas a chave verdadeira ainda figurou entre as 3 melhores candidatas (\textit{Top-3}) em todos os casos.
 
 % =========================================================================
 % 6. FUNCIONALIDADES EXTRAS
@@ -700,6 +766,14 @@ Além dos requisitos obrigatórios da Tarefa A, foram implementados os seguintes
     \item \textbf{Casos patológicos e séries por alfabeto:} além do experimento principal, foram incluídas séries com alfabeto pequeno (DNA, com média de 5 padrões por valor de $m$) e duas séries de pior caso, variando $n$ e variando $m$, que expõem na prática a diferença entre as complexidades de pior caso do BMH e do BM.
     \item \textbf{Suíte de testes automatizados:} \texttt{make test} executa os testes unitários do BMH, do BM e da interface, incluindo casos de borda, UTF-8, bytes nulos, ocorrências sobrepostas e 150 entradas aleatórias comparadas com um oráculo de força bruta $\mathcal{O}(n \cdot m)$.
     \item \textbf{\textit{Makefile} multiplataforma:} funciona em Linux e Windows (MinGW) e habilita o BM automaticamente quando \texttt{src/algoritmos/bm.c} está presente.
+\end{itemize}
+
+Além dos requisitos obrigatórios da Tarefa B, foram implementados os seguintes recursos adicionais:
+\begin{itemize}
+    \item \textbf{Normalização de acentos UTF-8 para ASCII (Integrante 1):} a função \texttt{io\_normalizar\_acentos} percorre o texto em $\mathcal{O}(n)$, remove eventual BOM UTF-8 e converte vogais acentuadas e o cedilha do português (\texttt{á, ã, é, ç} etc.) para seus equivalentes ASCII (\texttt{a, a, e, c}) antes da cifragem, evitando que caracteres multibyte passem intactos pelo motor ASCII;
+    \item \textbf{Execução em lote via linha de comando na Tarefa B (Integrante 1):} suporte a argumentos \texttt{argc}/\texttt{argv} (\texttt{-c}, \texttt{-d}, \texttt{-a}, \texttt{-vc}, \texttt{-vd}, \texttt{--sem-normalizar}) para automação de testes sem passar pelo menu interativo;
+    \item \textbf{Cifra polialfabética de Vigenère (Integrante 2):} opção adicional no menu e na CLI para cifrar e decifrar com palavra-chave textual, expandindo o espaço de chaves de $25$ para $26^L$ combinações e dificultando a criptoanálise por frequência simples.
+    \item \textbf{Ranking Top 3 chaves e prévia de texto (Integrante 3):} exibe as 3 chaves candidatas com menor erro $\chi^2$ acompanhadas de uma prévia dos primeiros caracteres descriptografados para validação visual imediata.
 \end{itemize}
 
 % =========================================================================

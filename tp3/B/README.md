@@ -9,8 +9,8 @@ Implementação em **C (C99)** da **Tarefa B** do TP3 de Projeto e Análise de A
 2. **Otávio (Integrante 2 — Motor da Cifra e Chave Aleatória):** `include/cifra.h`, `src/cifra.c`, `testes/teste_cifra.c`
    * Cifra de César com normalização modular de deslocamentos positivos/negativos, geração de chave aleatória `[1, 25]` e exibição da chave utilizada.
    * **Extra:** Cifra polialfabética de Vigenère com palavra-chave textual.
-3. **Gabriel (Integrante 3 — Criptoanálise):** *(em integração)*
-   * Contagem de frequências, tabela percentual, comparação estatística com o português, chute da chave e Extra Top 3 chaves + prévia.
+3. **Gabriel (Integrante 3 — Criptoanálise):** `include/criptoanalise.h`, `src/criptoanalise.c`, `testes/teste_criptoanalise.c`
+   * Contagem de frequências, tabela percentual, comparação estatística por Qui-quadrado ($\chi^2$) com o português, chute da chave e Extra Top 3 chaves + prévia.
 
 ## Como Compilar e Testar
 

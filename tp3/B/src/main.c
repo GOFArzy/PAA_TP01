@@ -74,7 +74,8 @@ static int rodar_operacao(int modo, const char *arq_in, const char *arq_out,
         cifra_exibir_chave_utilizada(chave_int);
     } else if (modo == 3) {
 #ifdef TEM_CRIPTOANALISE
-        criptoanalise_executar(saida);
+        int chave_estimada = -1;
+        criptoanalise_executar(saida, &chave_estimada);
 #else
         printf("Modulo de criptoanalise (tabela de frequencias e chute) ainda nao integrado.\n");
 #endif
