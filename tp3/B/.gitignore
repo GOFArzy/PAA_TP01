@@ -1,4 +1,7 @@
 *.o
 *.exe
+tp3_b
 teste_cifra
+teste_io
 teste_criptoanalise
+testes/tmp_*.txt
