@@ -171,38 +171,9 @@ Na \textbf{Tarefa A}, o objetivo é implementar a busca exata de padrões em cad
 % =========================================================================
 \section{Visão geral da solução}
 
-O projeto foi organizado de forma modular em C99, separando cabeçalhos públicos (\texttt{include/}), implementações (\texttt{src/}), casos e testes unitários (\texttt{testes/}) e documentação (\texttt{docs/}), conforme ilustrado na Figura~\ref{fig:estrutura} para o módulo da Tarefa A. A compilação é automatizada por um \texttt{Makefile} multiplataforma (Windows com MinGW-w64 e Linux) utilizando as flags \texttt{-Wall -Wextra -std=c99 -O2 -Iinclude}.
+O projeto foi organizado de forma modular em C99, separando cabeçalhos públicos (\texttt{include/}), implementações (\texttt{src/}), casos e testes unitários (\texttt{testes/}) e documentação (\texttt{docs/}), conforme ilustrado na Figura~\ref{fig:estrutura}. A compilação é automatizada por um \texttt{Makefile} multiplataforma (Windows com MinGW-w64 e Linux) utilizando as flags \texttt{-Wall -Wextra -std=c99 -O2 -Iinclude}.
 
-\begin{figure}[htbp]
-    \centering
-    \begin{minipage}{0.82\textwidth}
-        \ttfamily\small
-        \begin{tabular}{|l|}
-        \hline
-        TP3/ \\
-        \quad include/ \\
-        \quad \quad algoritmos.h \quad analise.h \quad interface.h \\
-        \quad src/ \\
-        \quad \quad main.c \quad\quad\quad\quad interface.c \\
-        \quad \quad algoritmos/ \\
-        \quad \quad \quad bmh.c \quad bm.c \quad analise.c \\
-        \quad testes/ \\
-        \quad \quad gerar\_casos.c \quad gerar\_grafico.c \\
-        \quad \quad manifesto.csv \quad resultados\_bench.csv \\
-        \quad \quad resultados\_bench\_detalhe.csv \\
-        \quad \quad comparacoes.csv \quad fonte\_bitmap.h \\
-        \quad \quad teste\_bmh.c \quad teste\_bm.c \\
-        \quad \quad teste\_analise.c \quad teste\_interface.c \\
-        \quad \quad textos/ \quad\quad\quad\quad padroes/ \\
-        \quad docs/ \\
-        \quad \quad TP03\_doc.tex \\
-        \quad Makefile \\
-        \hline
-        \end{tabular}
-    \end{minipage}
-    \caption{Estrutura de diretórios e módulos do projeto.}
-    \label{fig:estrutura}
-\end{figure}
+\printfig{estrutura_diretorios.png}{0.32}{Estrutura de diretórios do projeto (\texttt{tp3/A}, \texttt{tp3/B} e \texttt{tp3/docs}).}{fig:estrutura}
 
 Para a Tarefa A, definiu-se um contrato único em \texttt{include/algoritmos.h} para que as funções de busca recebam os mesmos parâmetros e produzam o mesmo formato de saída (vetor dinâmico de índices base 0, incluindo ocorrências sobrepostas). Dessa forma, o módulo principal (\texttt{src/main.c}) aciona o BMH diretamente e mantém o suporte pronto para cronometrar e comparar o BM assim que o módulo correspondente for integrado.
 
